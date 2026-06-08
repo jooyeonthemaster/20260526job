@@ -26,7 +26,7 @@ export function PlannerSlide({
             <span className="mode">
               {key === "competency"
                 ? "역량 축"
-                : key === "personality" || key === "growth"
+                : key === "school" || key === "work"
                   ? "인성·태도"
                   : "선택 문항"}
             </span>

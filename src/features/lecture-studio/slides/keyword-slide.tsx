@@ -1,17 +1,29 @@
 import type { StudentProfile, ToneMode } from "@/lib/types";
-import { keywordMappingRows, toneLabels } from "../content";
+import { talentArchetypes } from "@/lib/lecture-data";
+import { toneLabels } from "../content";
+
+const MIN_PICK = 5;
+const MAX_PICK = 10;
+
+function parseSelected(text: string): string[] {
+  return text
+    .split(/[,，\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 export function KeywordSlide({
   profile,
   strengthsText,
   strengths,
-  techStack,
+  jobFitKeywords,
   setStrengthsText,
   updateProfile,
 }: {
   profile: StudentProfile;
   strengthsText: string;
-  techStack: string[];
+  // 직무 유형 테스트가 추천한 강점 키워드(테스트 미진행 시 빈 배열).
+  jobFitKeywords: string[];
   strengths: string[];
   setStrengthsText: (v: string) => void;
   updateProfile: <K extends keyof StudentProfile>(
@@ -19,80 +31,109 @@ export function KeywordSlide({
     value: StudentProfile[K],
   ) => void;
 }) {
+  const selected = parseSelected(strengthsText);
+  const selectedSet = new Set(selected);
+  const count = selected.length;
+
+  const toggle = (keyword: string) => {
+    if (selectedSet.has(keyword)) {
+      setStrengthsText(selected.filter((k) => k !== keyword).join(", "));
+    } else {
+      if (count >= MAX_PICK) return; // soft cap
+      setStrengthsText([...selected, keyword].join(", "));
+    }
+  };
+
+  const countTone =
+    count === 0
+      ? "is-empty"
+      : count < MIN_PICK
+        ? "is-low"
+        : count <= MAX_PICK
+          ? "is-ok"
+          : "is-over";
+
   return (
     <div className="kform">
       <header className="kform__guide">
         <div className="kform__guide-head">
-          <span className="kform__guide-num">07</span>
+          <span className="kform__guide-num">키워드</span>
           <h4 className="kform__guide-title">
-            여기서 입력하는 것 — AI가 자소서에 쓸 ‘압축어 + 분위기’
+            먼저 ‘나의 강점 키워드’를 {MIN_PICK}~{MAX_PICK}개 고릅니다
           </h4>
-          <span className="kform__guide-meta">
-            05 프로필(사실) · 06 스토리(STAR 경험) 와 겹치지 않음
+          <span className={`kform__pickcount ${countTone}`}>
+            {count}
+            <em> / {MAX_PICK}</em>
           </span>
         </div>
-        <div className="kform__guide-cmp">
-          <div className="kform__guide-cmp-col kform__guide-cmp-col--was">
-            <span className="kform__guide-cmp-tag">앞에서 입력함</span>
-            <ul>
-              <li>이력서 사실 정보 · 슬라이드 05</li>
-              <li>STAR 경험 4단계 · 슬라이드 06</li>
-            </ul>
-          </div>
-          <div className="kform__guide-cmp-arrow" aria-hidden>
-            →
-          </div>
-          <div className="kform__guide-cmp-col kform__guide-cmp-col--now">
-            <span className="kform__guide-cmp-tag">이 페이지에서 입력함</span>
-            <ul>
-              <li>
-                <strong>강점 키워드</strong> — 5~7개의 압축어
-              </li>
-              <li>
-                <strong>문장 톤</strong> — AI 초안 분위기
-              </li>
-            </ul>
-          </div>
-        </div>
+        <p className="kform__guide-sub">
+          인성·태도·직무 키워드 중 <strong>실제로 나에게 해당하는</strong> 강점을
+          먼저 선택하세요. 이 키워드가 STAR 스토리와 결합돼 자소서로 이어집니다.
+          {jobFitKeywords.length > 0 && (
+            <span className="kform__guide-auto">
+              ✓ 직무 유형 테스트 결과에서 자동 선택됨 — 원하는 대로 빼거나 더하세요.
+            </span>
+          )}
+          <span className="kform__guide-warn">
+            ※ 거짓 키워드는 면접에서 들통납니다. 진짜 강점만 고르세요.
+          </span>
+        </p>
       </header>
 
-      {/* LEFT — compose */}
+      {/* LEFT — keyword bank picker */}
       <section className="kform__compose">
-        <div className="kform__field">
-          <header className="kform__field-head">
-            <span className="kform__field-num">01</span>
-            <label className="kform__field-label" htmlFor="kw-strengths">
-              강점 키워드
-            </label>
-            <span className="kform__field-meta">5~7개 권장</span>
-          </header>
-          <p className="kform__field-hint">
-            장점 단어를 쉼표·줄바꿈으로 구분해 적습니다. 9가지 인재상의 어느
-            칸에 본인 강점이 들어갈지 정하고 그 칸을 채우는 단어를 씁니다.
-          </p>
-          <textarea
-            id="kw-strengths"
-            className="kform__textarea"
-            rows={3}
-            value={strengthsText}
-            onChange={(e) => setStrengthsText(e.target.value)}
-            placeholder="예) 책임감, 소통, 끈기, 치밀함, 주인의식"
-            spellCheck={false}
-          />
+        <div className="kpick">
+          {talentArchetypes.map((group) => (
+            <div className="kpick__group" key={group.name}>
+              <div className="kpick__group-head">
+                <span
+                  className="kpick__group-dot"
+                  style={{ background: group.accent }}
+                  aria-hidden
+                />
+                <strong className="kpick__group-name">{group.name}</strong>
+                <span className="kpick__group-sub">{group.sub}</span>
+              </div>
+              <div className="kpick__chips">
+                {group.keywords.map((kw) => {
+                  const on = selectedSet.has(kw);
+                  const disabled = !on && count >= MAX_PICK;
+                  return (
+                    <button
+                      key={kw}
+                      type="button"
+                      className={`kpick__chip${on ? " is-on" : ""}`}
+                      onClick={() => toggle(kw)}
+                      disabled={disabled}
+                      style={on ? { borderColor: group.accent } : undefined}
+                    >
+                      {kw}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
 
-        <div className="kform__field">
-          <header className="kform__field-head">
-            <span className="kform__field-num">02</span>
+        <div className="kform__bottom">
+          <div className="kform__field kform__field--inline">
+            <label className="kform__field-label" htmlFor="kw-custom">
+              직접 추가 (쉼표 구분)
+            </label>
+            <input
+              id="kw-custom"
+              className="kform__custom"
+              value={strengthsText}
+              onChange={(e) => setStrengthsText(e.target.value)}
+              placeholder="예) 책임의식, 팀워크, 성실, 자기계발, 실천"
+              spellCheck={false}
+            />
+          </div>
+          <div className="kform__field kform__field--inline">
             <label className="kform__field-label" htmlFor="kw-tone">
               문장 톤
             </label>
-            <span className="kform__field-meta">초안 분위기</span>
-          </header>
-          <p className="kform__field-hint">
-            지원 산업·직무·기업 분위기에 맞춰 AI 초안 톤을 정합니다.
-          </p>
-          <div className="kform__select-wrap">
             <select
               id="kw-tone"
               className="kform__select"
@@ -109,22 +150,14 @@ export function KeywordSlide({
             </select>
           </div>
         </div>
-
-        <aside className="kform__note">
-          <span className="kform__note-tag">WHY KEYWORDS</span>
-          <p>
-            키워드는 장식이 아니라 경험을 묶는 압축어입니다. 강점 키워드 → STAR
-            경험 → 자소서 항목으로 이어지도록 설계합니다.
-          </p>
-        </aside>
       </section>
 
-      {/* RIGHT — insights / read-only visualizations */}
+      {/* RIGHT — selected summary */}
       <section className="kform__insights">
         <article className="kchips">
           <header className="kchips__head">
             <span className="kchips__num">A</span>
-            <h4 className="kchips__title">강점</h4>
+            <h4 className="kchips__title">선택한 강점 키워드</h4>
             <span className="kchips__count">
               {strengths.length}
               <em>개</em>
@@ -133,59 +166,74 @@ export function KeywordSlide({
           <div className="kchips__flow">
             {strengths.length === 0 ? (
               <span className="kchips__empty">
-                왼쪽 키워드 입력칸을 채우면 여기에 칩으로 나타납니다.
+                왼쪽에서 키워드를 누르면 여기에 모입니다. ({MIN_PICK}~{MAX_PICK}개
+                권장)
               </span>
             ) : (
               strengths.map((kw) => (
-                <span className="kchip" key={kw}>
-                  {kw}
-                </span>
+                <button
+                  className="kchip kchip--removable"
+                  key={kw}
+                  type="button"
+                  onClick={() => toggle(kw)}
+                  title="클릭하면 제외"
+                >
+                  {kw} ✕
+                </button>
               ))
             )}
           </div>
         </article>
 
-        <article className="kchips kchips--tech">
+        <article className="kchips kchips--reco">
           <header className="kchips__head">
             <span className="kchips__num">B</span>
-            <h4 className="kchips__title">기술 스택</h4>
+            <h4 className="kchips__title">AI가 분석한 나의 강점 성향 키워드</h4>
             <span className="kchips__count">
-              {techStack.length}
-              <em>개</em> · 프로필 05에서 자동
+              {jobFitKeywords.length}
+              <em>개</em> · 테스트 결과
             </span>
           </header>
+          <p className="kchips__desc">
+            앞의 <strong>직무 유형 테스트(14문항)</strong>를 AI가 분석해 뽑은
+            성향 강점입니다. 칩을 누르면 위 <strong>A 선택한 강점 키워드</strong>에
+            더해지고, 다시 누르면 빠집니다. 와닿지 않으면 무시하고 왼쪽에서 직접
+            골라도 됩니다.
+          </p>
           <div className="kchips__flow">
-            {techStack.length === 0 ? (
+            {jobFitKeywords.length === 0 ? (
               <span className="kchips__empty">
-                슬라이드 05 프로필의 기술 6칸을 채우면 여기에 칩으로 표시됩니다.
+                앞의 ‘직무 유형 테스트’를 진행하면, 분석된 추천 키워드가 여기에
+                표시되고 A의 강점 키워드로 자동 선택됩니다.
               </span>
             ) : (
-              techStack.map((tech) => (
-                <span className="kchip kchip--tech" key={tech}>
-                  {tech}
-                </span>
-              ))
+              jobFitKeywords.map((kw) => {
+                const on = selectedSet.has(kw);
+                return (
+                  <button
+                    key={kw}
+                    type="button"
+                    className={`kchip kchip--reco${on ? " is-on" : ""}`}
+                    onClick={() => toggle(kw)}
+                    title={on ? "클릭하면 제외" : "클릭하면 추가"}
+                  >
+                    {kw}
+                    {on ? " ✓" : " +"}
+                  </button>
+                );
+              })
             )}
           </div>
         </article>
 
-        <article className="kmap">
-          <header className="kmap__head">
-            <span className="kmap__num">C</span>
-            <h4 className="kmap__title">키워드 매핑 예시</h4>
-            <span className="kmap__sub">키워드 → 에피소드 → 항목</span>
-          </header>
-          <div className="kmap__rows">
-            {keywordMappingRows.map((row) => (
-              <div className="kmap__row" key={row.keyword}>
-                <strong className="kmap__keyword">{row.keyword}</strong>
-                <span className="kmap__episode">{row.episode}</span>
-                <em className="kmap__section">{row.section}</em>
-              </div>
-            ))}
-          </div>
-        </article>
-
+        <aside className="kform__note">
+          <span className="kform__note-tag">WHY KEYWORDS</span>
+          <p>
+            키워드는 장식이 아니라 경험을 묶는 압축어입니다. 강점 키워드 → STAR
+            경험 → 자소서 항목으로 이어지도록 설계합니다. B의 추천 키워드는 앞서
+            진행한 직무 유형 테스트의 분석 결과이며, 클릭으로 더하거나 뺄 수 있습니다.
+          </p>
+        </aside>
       </section>
     </div>
   );

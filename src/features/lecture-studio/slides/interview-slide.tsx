@@ -18,6 +18,7 @@ import {
   useState,
 } from "react";
 import { sectionLabels, sectionOrder } from "@/lib/lecture-data";
+import { ReferenceNotice } from "../shared/reference-notice";
 import type { StudioPayload } from "@/lib/types";
 import { countKoreanChars } from "../utils";
 
@@ -131,7 +132,7 @@ export function InterviewSlide({
       historySnapshot: ChatTurn[],
     ) => {
       if (!draftReady) {
-        setError("자소서 5개 항목이 모두 작성되어야 면접을 시작할 수 있습니다.");
+        setError("자소서 4개 항목이 모두 작성되어야 면접을 시작할 수 있습니다.");
         return;
       }
       setError("");
@@ -326,10 +327,13 @@ export function InterviewSlide({
               </span>
               <h4>아직 면접이 시작되지 않았습니다</h4>
               <p>{initialIntro}</p>
+              <div className="mi-empty__notice">
+                <ReferenceNotice />
+              </div>
               {!draftReady && (
                 <p className="mi-empty__warn">
-                  ⚠ 자소서 5개 항목이 모두 작성되어야 면접을 시작할 수 있습니다.
-                  현재 {filledSections.length}/5 작성됨.
+                  ⚠ 자소서 4개 항목이 모두 작성되어야 면접을 시작할 수 있습니다.
+                  현재 {filledSections.length}/{sectionOrder.length} 작성됨.
                 </p>
               )}
               <button
@@ -458,7 +462,7 @@ export function InterviewSlide({
                 ? "면접관이 응답을 작성 중입니다."
                 : draftReady
                   ? "Tip · 답변에 ‘상황/행동/결과’ 중 최소 한 가지 수치를 포함하면 좋습니다."
-                  : "자소서 5개 항목을 모두 채워야 면접을 시작할 수 있습니다."}
+                  : "자소서 4개 항목을 모두 채워야 면접을 시작할 수 있습니다."}
             </div>
             <div className="mi-composer__extra">
               {phase === "ai-streaming" ? (

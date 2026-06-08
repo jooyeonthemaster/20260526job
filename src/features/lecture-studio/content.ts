@@ -8,20 +8,20 @@ export const toneLabels: Record<ToneMode, string> = {
 
 export const instructorProofs = [
   {
-    title: "창업교육 13년",
-    detail: "수강생의 경험을 직무 언어로 바꾸는 현장형 교육",
+    title: "서울시 일자리사업 10년",
+    detail: "구직자 취업 지원 현장에서 쌓은 자소서·면접 노하우",
   },
   {
-    title: "대학 강의",
+    title: "채용 면접관",
+    detail: "다수 기관 면접 심사 — 합격하는 서류의 기준을 안다",
+  },
+  {
+    title: "대학 겸임교수",
     detail: "학생 수준에서 바로 쓰는 항목별 작성 구조",
   },
   {
-    title: "액셀러레이터",
-    detail: "심사 관점으로 보는 설득력·근거·차별점",
-  },
-  {
-    title: "벤처창업학회",
-    detail: "산업·직무 변화에 맞춘 자기소개서 관점",
+    title: "자소서·면접 코칭",
+    detail: "수강생의 경험을 직무 언어로 바꾸는 현장형 첨삭",
   },
 ] as const;
 
@@ -29,74 +29,62 @@ export const categoryNotes: Record<
   SectionKey,
   { purpose: string; evidence: string; avoid: string }
 > = {
-  growth: {
-    purpose: "가치관이 만들어진 경험을 현재 직무 태도와 연결",
-    evidence: "반복 행동, 선택의 이유, 이후 달라진 태도",
-    avoid: "출생부터 시간순으로 나열",
+  school: {
+    purpose: "학창 시절 경험에서 형성된 가치관·성격 장점을 직무 태도로 연결",
+    evidence: "반복 행동, 선택의 이유, 팀·관계 속에서 맡은 역할",
+    avoid: "출생부터 시간순 나열·단점을 길게 쓰기",
   },
-  personality: {
-    purpose: "장점은 제출 문서에, 단점은 면접 답변으로 분리",
-    evidence: "협업·갈등 조율·책임 수행 사례",
-    avoid: "장점과 단점을 같은 문단에 섞기",
-  },
-  motivation: {
-    purpose: "회사·직무·나의 준비가 한 문단에서 맞물리게 설계",
-    evidence: "직무 선택 계기, 훈련 내용, 산업 이해",
-    avoid: "귀사의 비전에 공감 같은 범용 문장",
+  work: {
+    purpose: "알바·인턴·사회 경험으로 책임감·협업·태도를 증명",
+    evidence: "구체 업무, 책임·갈등·개선 장면, 정량 성과",
+    avoid: "‘대학 팀 프로젝트’만 쓰는 뻔한 경험",
   },
   competency: {
-    purpose: "지식·기술·태도를 나눠 실무 수행 가능성 증명",
-    evidence: "프로젝트 역할, 구현 기능, 사용 기술, 결과",
-    avoid: "기술명만 나열하고 적용 장면 누락",
+    purpose: "대학·교육과정에서 쌓은 역량을 구분해 수행 가능성 증명",
+    evidence: "전공·자격증, 교육과정 습득 기술, 프로젝트 결과물",
+    avoid: "기술명만 나열·대학과 교육과정 역량을 섞기",
   },
-  ambition: {
-    purpose: "인턴 기간의 적응 방식과 종료 시점 목표를 제시",
-    evidence: "조직 태도, 기여 업무, 3개월 KPI",
-    avoid: "최선을 다하겠다는 막연한 다짐",
+  motivation: {
+    purpose: "직무 선택 동기와 입사 후 포부를 한 흐름으로 묶기",
+    evidence: "직무 선택 계기, 준비한 역량, 종료 시점 목표",
+    avoid: "‘귀사의 비전에 공감’ 같은 빈말",
   },
 };
 
 export const categoryOutputs: Record<SectionKey, string> = {
-  growth: "가치관 선언 → STAR 근거 → 직무 태도",
-  personality: "장점 2개 → 협업 사례 → 직무 적합성",
-  motivation: "직무 계기 → 훈련 준비 → 회사 업무 연결",
-  competency: "기술·역할 → 구현 장면 → 성과",
-  ambition: "적응 태도 → 직무 기여 → 3개월 목표",
+  school: "가치관·성격 장점 → STAR 근거 → 직무 태도",
+  work: "일 경험 태도 선언 → STAR 근거 → 직무 강점",
+  competency: "대학 역량 → 교육과정 역량 → 수행 가능 직무",
+  motivation: "직무 선택 동기 → (기업 연결) → 입사 후 기여·목표",
 };
 
 export const categoryDeepDive: Record<
   SectionKey,
   { prompt: string; input: string[]; example: string; aiContext: string }
 > = {
-  growth: {
-    prompt: "가치관이 만들어진 순간을 현재 직무 태도로 연결했는가?",
+  school: {
+    prompt: "학창 시절의 한 장면이 현재 직무 태도로 연결됐는가?",
     input: ["반복 행동", "선택의 이유", "현재 달라진 태도"],
     example: "매일 오류 목록을 정리한 습관 → 끝까지 완성하는 태도",
-    aiContext: "성장과정 항목 구조를 강의 공식에 맞게 점검",
+    aiContext: "학창 시절(성장과정+성격 장점) 항목 구조를 강의 공식에 맞게 점검",
   },
-  personality: {
-    prompt: "장점이 실제 협업 행동으로 증명되는가?",
-    input: ["팀 내 역할", "갈등·일정 조율", "결과 또는 피드백"],
-    example: "요구사항을 기능 단위로 정리해 팀 공유 속도를 높임",
-    aiContext: "성격의 장단점 항목에서 장점 중심 제출 문장 점검",
-  },
-  motivation: {
-    prompt: "직무 선택 이유와 회사 업무가 한 문단에서 맞물리는가?",
-    input: ["직무 선택 계기", "훈련 내용", "기업·산업 단서"],
-    example: "Spring 기능 구현 경험 → 백엔드 안정성 업무에 기여",
-    aiContext: "직무 지원동기 항목의 묻지마 지원 표현 제거",
+  work: {
+    prompt: "일 경험에서 보여준 태도가 직무 강점으로 연결되는가?",
+    input: ["알바·인턴 업무", "책임·갈등·개선 장면", "정량 성과"],
+    example: "물류 알바 동선 개선 제안 → 작업 시간 하루 20분 단축",
+    aiContext: "일 경험 항목의 STAR 구조와 직무 연결 점검",
   },
   competency: {
-    prompt: "기술명 나열이 아니라 구현 장면과 역할이 보이는가?",
-    input: ["사용 기술", "구현 기능", "본인 역할", "성과"],
-    example: "Spring MVC로 회원·게시판 기능 구현, 예외 처리 담당",
-    aiContext: "보유 직무역량 항목을 NCS 지식·기술·태도로 분리",
+    prompt: "대학에서 배운 역량과 교육과정에서 익힌 역량이 구분되는가?",
+    input: ["전공·자격", "교육과정 습득 기술", "프로젝트 결과물"],
+    example: "대학 DB 지식 + 교육과정에서 Spring 결제 API 직접 구현",
+    aiContext: "직무 역량 항목을 대학/교육과정 타임라인으로 분리",
   },
-  ambition: {
-    prompt: "인턴 기간 행동 목표와 종료 시점 지표가 명확한가?",
-    input: ["적응 태도", "기여 업무", "3개월 KPI"],
-    example: "운영 이슈 매뉴얼화, 코드 리뷰 피드백 반영, 전환 목표",
-    aiContext: "입사 후 포부 항목을 인턴 관점 KPI형 문장으로 점검",
+  motivation: {
+    prompt: "직무 선택 동기와 입사 후 포부가 한 흐름으로 이어지는가?",
+    input: ["직무 선택 계기", "준비한 역량", "종료 시점 목표"],
+    example: "백엔드 안정성에 흥미 → 운영 이슈 매뉴얼화로 기여 목표",
+    aiContext: "지원동기+포부 항목의 묻지마 지원 표현 제거",
   },
 };
 
@@ -198,29 +186,24 @@ export const reviewExamples: Record<
   SectionKey,
   { issue: string; direction: string; improved: string }
 > = {
-  growth: {
+  school: {
     issue: "어릴 때부터 성실했습니다.",
-    direction: "성실함이 드러난 반복 행동과 현재 직무 태도를 연결",
+    direction: "성실함이 드러난 학창 시절 행동과 현재 직무 태도를 연결",
     improved: "프로젝트 마감 전 매일 오류 목록을 정리하며 맡은 기능을 끝까지 완성했습니다.",
   },
-  personality: {
-    issue: "저의 장점은 책임감이고 단점은 완벽주의입니다.",
-    direction: "장점 하나를 STAR 사례로 증명하고 단점은 제출 문서에서 분리",
-    improved: "요구사항을 기능 단위로 나눠 팀원에게 공유하며 일정 지연을 줄였습니다.",
-  },
-  motivation: {
-    issue: "귀사의 비전에 깊이 공감하여 지원했습니다.",
-    direction: "직무 선택 계기, 훈련 내용, 기업 업무를 한 문단에서 연결",
-    improved: "Spring 기반 기능 구현 경험을 바탕으로 서비스 안정성을 높이는 백엔드 업무에 기여하고자 지원했습니다.",
+  work: {
+    issue: "아르바이트 경험이 있습니다.",
+    direction: "일 경험에서 보여준 책임감·개선 행동을 직무 강점으로 연결",
+    improved: "물류 분류 알바에서 동선을 다시 설계해 작업 시간을 하루 20분 줄였습니다.",
   },
   competency: {
     issue: "Java, Spring, MySQL을 사용할 수 있습니다.",
-    direction: "기술명보다 어떤 기능을 어떤 역할로 구현했는지 제시",
-    improved: "Spring MVC 구조로 회원·게시판 기능을 구현하며 DB 설계와 예외 처리를 맡았습니다.",
+    direction: "대학에서 배운 지식과 교육과정에서 익힌 기술을 구분해 제시",
+    improved: "대학에서 자료구조·DB를 배우고, 교육과정에서 Spring으로 결제 API를 직접 구현했습니다.",
   },
-  ambition: {
-    issue: "입사 후 최선을 다해 회사에 기여하겠습니다.",
-    direction: "인턴 기간 행동, 직무 기여, 종료 시점 목표를 KPI처럼 명확화",
-    improved: "3개월 동안 운영 이슈를 매뉴얼로 정리하고 코드 리뷰 피드백을 반영해 정규직 전환을 목표로 하겠습니다.",
+  motivation: {
+    issue: "귀사의 비전에 깊이 공감하여 지원했습니다.",
+    direction: "직무 선택 이유와 입사 후 기여 목표를 한 흐름으로",
+    improved: "사용자 요청이 안정적으로 처리되는 구조에 흥미를 느껴 백엔드를 선택했고, 입사 후 운영 안정성을 높이는 개발자로 성장하고자 합니다.",
   },
 };

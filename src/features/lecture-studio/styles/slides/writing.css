@@ -349,13 +349,11 @@
 
 .wcoach__sub {
   margin: 0;
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: rgba(15, 15, 22, 0.62);
   letter-spacing: -0.003em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: keep-all;
 }
 
 .wcoach__sub strong {

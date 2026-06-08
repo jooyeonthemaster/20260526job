@@ -37,54 +37,44 @@ type WritingTopic = {
   sample: string;
 };
 
+// 최종 4개 카테고리에 맞춘 첨삭 연습 주제.
 const writingTopics: WritingTopic[] = [
   {
-    key: "motivation",
-    label: "지원동기",
-    prompt: "지원동기를 한 문장으로 써보세요.",
-    hint: "직무 선택 계기와 회사·업무가 한 문장에서 맞물리게.",
-    placeholder:
-      "예) 사용자의 요청이 안정적으로 처리되는 구조를 만드는 일에 흥미를 느껴 백엔드 개발자로 지원합니다.",
-    sample:
-      "귀사의 비전에 깊이 공감하여 백엔드 개발자로 지원하게 되었습니다.",
-  },
-  {
-    key: "growth",
-    label: "성장과정",
-    prompt: "지금의 일하는 태도를 만든 경험을 한 문장으로 써보세요.",
+    key: "school",
+    label: "학창 시절",
+    prompt: "학창 시절 경험이 만든 가치관·성격 장점을 써보세요.",
     hint: "반복 행동·선택의 이유·이후 달라진 태도가 보이게.",
     placeholder:
       "예) 팀 프로젝트에서 매일 오류 목록을 정리한 경험이 끝까지 완성하는 태도를 만들었습니다.",
     sample: "어릴 때부터 부모님의 영향으로 성실하게 살아왔습니다.",
   },
   {
-    key: "personality",
-    label: "성격 장점",
-    prompt: "직무에 도움이 되는 장점을 행동 사례로 한 문장으로 써보세요.",
-    hint: "장점 단어 대신 그 장점이 드러난 행동 장면 1개를.",
+    key: "work",
+    label: "일 경험",
+    prompt: "일 경험(알바·인턴)에서 보여준 태도를 사례로 써보세요.",
+    hint: "구체 업무와 본인 행동·개선·정량 성과가 보이게.",
     placeholder:
-      "예) 회의 내용을 기능 단위로 정리해 팀과 공유하며 일정 지연을 줄였습니다.",
-    sample:
-      "저의 장점은 책임감과 소통 능력이며 어떤 일이든 최선을 다해 수행합니다.",
+      "예) 물류 분류 알바에서 동선을 다시 설계해 작업 시간을 하루 20분 줄였습니다.",
+    sample: "아르바이트 경험이 있어 성실하게 일할 수 있습니다.",
   },
   {
     key: "competency",
-    label: "직무역량",
-    prompt: "직무 핵심 역량을 어떤 프로젝트에서 어떻게 발휘했는지 써보세요.",
-    hint: "기술명 나열이 아니라 구현 장면과 본인 역할이 보이게.",
+    label: "직무 역량",
+    prompt: "대학·교육과정에서 익힌 직무 역량을 ‘할 수 있는 것’으로 써보세요.",
+    hint: "기술명 나열이 아니라 대학/교육과정을 구분해 구현 장면으로.",
     placeholder:
-      "예) Spring MVC로 회원·게시판 기능을 구현하며 유효성 검증과 예외 처리를 맡았습니다.",
+      "예) 대학에서 DB·자료구조를 배우고, 교육과정에서 Spring으로 결제 API를 직접 구현했습니다.",
     sample:
       "Java, Spring, MySQL을 사용할 수 있고 다양한 프로젝트 경험을 가지고 있습니다.",
   },
   {
-    key: "ambition",
-    label: "포부",
-    prompt: "입사 후 인턴 기간에 무엇을 해내고 싶은지 써보세요.",
-    hint: "기간·업무·결과 지표가 있는 KPI형 한 문장.",
+    key: "motivation",
+    label: "지원 동기·포부",
+    prompt: "이 직무를 선택한 동기와 입사 후 목표를 써보세요.",
+    hint: "‘귀사’ 빈말 대신 직무 선택 이유 + 기여·성장 목표를.",
     placeholder:
-      "예) 3개월 안에 팀의 개발 규칙을 익히고 운영 이슈를 매뉴얼로 정리하겠습니다.",
-    sample: "입사하면 최선을 다해 회사 발전에 기여하겠습니다.",
+      "예) 안정적인 백엔드 구조를 만드는 일에 흥미를 느껴 지원했고, 운영 이슈를 매뉴얼화하는 개발자로 성장하겠습니다.",
+    sample: "귀사의 비전에 깊이 공감하여 지원하게 되었습니다.",
   },
 ];
 
@@ -109,6 +99,9 @@ export function WritingSlide({
     writingTopics.find((t) => t.key === topicKey) ?? writingTopics[0];
 
   const [practiceText, setPracticeText] = useState("");
+  // 첨삭 길이 모드: 한 문장(80~120자) ↔ 전체(최대 500자) — 클라이언트 요청(C29).
+  const [fullMode, setFullMode] = useState(false);
+  const charLimit = fullMode ? 500 : 140;
   const [rawStream, setRawStream] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -153,7 +146,9 @@ export function WritingSlide({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          context: `${topic.label} 문장 첨삭 — ${topic.prompt}`,
+          context: fullMode
+            ? `${topic.label} 전체 첨삭(최대 500자) — ${topic.prompt}`
+            : `${topic.label} 문장 첨삭 — ${topic.prompt}`,
           studentInput: practiceText,
           payload: {},
         }),
@@ -218,8 +213,18 @@ export function WritingSlide({
           <div className="wcoach__title">
             <h3>{topic.prompt}</h3>
             <p className="wcoach__sub">
-              <strong>한 문장</strong>만 핵심을 담아 적으세요 · 강의의 11가지
-              감점 표현·6원칙으로 AI가 즉시 첨삭합니다.
+              {fullMode ? (
+                <>
+                  <strong>전체 글(최대 500자)</strong>을 붙여넣어 통째로 첨삭받을
+                  수 있습니다 · 강의의 11가지 감점 표현·6원칙으로 AI가 즉시
+                  첨삭합니다.
+                </>
+              ) : (
+                <>
+                  <strong>한 문장</strong>만 핵심을 담아 적으세요 · 강의의 11가지
+                  감점 표현·6원칙으로 AI가 즉시 첨삭합니다.
+                </>
+              )}
             </p>
             <button
               className="wcoach__examples"
@@ -282,22 +287,31 @@ export function WritingSlide({
                 onChange={(e) => setPracticeText(e.target.value)}
                 placeholder={`${topic.hint}  ⏎  ${topic.placeholder}`}
                 spellCheck={false}
-                rows={2}
+                rows={fullMode ? 8 : 2}
               />
               <div className="wcoach__meta">
                 <span
                   className={`wcoach__count${
-                    practiceText.length > 140 ? " is-over" : ""
+                    practiceText.length > charLimit ? " is-over" : ""
                   }`}
                 >
                   {practiceText.length.toLocaleString()}자
                 </span>
                 <span aria-hidden>·</span>
-                <span>한 문장 · 80~120자 권장</span>
+                <span>{fullMode ? "전체 첨삭 · 최대 500자" : "한 문장 · 80~120자 권장"}</span>
               </div>
             </div>
 
             <div className="wcoach__actions">
+              <button
+                className={`wcoach__ghost${fullMode ? " is-active" : ""}`}
+                type="button"
+                onClick={() => setFullMode((m) => !m)}
+                title="한 문장 첨삭 ↔ 전체(최대 500자) 첨삭 전환"
+              >
+                <BookOpen size={12} strokeWidth={2.2} />
+                {fullMode ? "한 문장 모드" : "전체(500자) 모드"}
+              </button>
               <button
                 className="wcoach__ghost"
                 type="button"

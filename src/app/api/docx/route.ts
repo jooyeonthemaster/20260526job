@@ -76,16 +76,27 @@ function buildDocument(payload: StudioPayload) {
       ],
     }),
 
-    infoTable([
-      ["성    명", profile.name || ""],
-      ["지원기업", profile.company || ""],
-      ["산업/직무", `${profile.industry || ""} / ${profile.targetRole || ""}`],
-      ["교육과정", profile.education || ""],
-      ["훈련내용", profile.training || ""],
-      ["대표 프로젝트", profile.project || ""],
-      ["강점 키워드", strengths.join(", ")],
-      ["사용 가능 기술", techStack.join(", ")],
-    ]),
+    // 이력서(정량 데이터) + 자소서 결합. 학생이 구분 입력한 직무 역량/일 경험까지 산출에 포함.
+    infoTable(
+      [
+        ["성    명", profile.name || ""],
+        [
+          "지원 직무 / 기업",
+          `${profile.targetRole || ""}${profile.company ? ` / ${profile.company}` : ""}`,
+        ],
+        ["산업 / 구분", `${profile.industry || ""} / ${profile.careerType || ""}`],
+        ["학    력", [profile.university, profile.highschool].filter(Boolean).join(" · ")],
+        ["자격 · 어학", [profile.certificates, profile.language].filter(Boolean).join(" · ")],
+        ["교육 과정", profile.education || ""],
+        ["경력 · 일 경험", [profile.career, profile.workExperience].filter(Boolean).join(" · ")],
+        ["직무역량 · 대학", profile.competencyUniversity || ""],
+        ["직무역량 · 교육과정", profile.competencyTraining || ""],
+        ["직무역량 · 기타", profile.competencyEtc || ""],
+        ["대표 프로젝트", profile.project || ""],
+        ["강점 키워드", strengths.join(", ")],
+        ["사용 가능 기술", techStack.join(", ")],
+      ].map(([label, value]) => [label, (value || "").replace(/\n+/g, " / ")]),
+    ),
 
     spacer(280),
 

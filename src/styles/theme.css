@@ -44,6 +44,8 @@ body {
   width: 100%;
   min-height: 100%;
   font-family: var(--sans);
+  /* 글씨 키우기(클라이언트 요청): 기본 16 → 17px 로 살짝 확대 */
+  font-size: 17px;
   color: var(--ink);
   background: var(--canvas);
   -webkit-font-smoothing: antialiased;

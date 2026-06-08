@@ -1,6 +1,6 @@
 /**
  * Cover-letter HWPX 빌더.
- * 학생 프로필 + AI 생성 5개 항목 본문을 받아 HwpxDocument 로 변환한다.
+ * 학생 프로필 + AI 생성 4개 항목 본문을 받아 HwpxDocument 로 변환한다.
  */
 
 import { A4_HEIGHT, A4_WIDTH, mm, pt } from "./units";
@@ -179,7 +179,7 @@ function metaTable(opts: {
 
 export type CoverLetterSection = {
   num: string; // "01"
-  label: string; // "성장과정"
+  label: string; // "학창 시절"
   target: string; // "500자 내외"
   title: string; // 한줄 소제목
   body: string;
@@ -208,7 +208,7 @@ export function buildCoverLetterDocument(
   );
   blocks.push(
     para(
-      "강의 공식·STAR·NCS 직무역량 기반 초안 · AI Cover Letter Lecture",
+      "강의 공식·STAR·직무역량 데이터 기반 초안 · AI Cover Letter Lecture",
       subtitleStyle,
       { align: "CENTER", spaceAfter: pt(12) },
     ),
@@ -240,7 +240,7 @@ export function buildCoverLetterDocument(
       ),
     );
 
-    // 03.B — 항목명 ("성장과정")
+    // 03.B — 항목명 ("학창 시절")
     blocks.push(
       para(sec.label, sectionTitleStyle, { spaceAfter: pt(4) }),
     );

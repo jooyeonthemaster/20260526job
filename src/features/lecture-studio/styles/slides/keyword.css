@@ -154,6 +154,155 @@
   overflow-y: auto;
 }
 
+/* ===== keyword-first picker ===== */
+.kform__guide-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(15, 15, 22, 0.66);
+  word-break: keep-all;
+}
+.kform__guide-sub strong {
+  color: #0a0a12;
+  font-weight: 800;
+}
+.kform__guide-warn {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #dc2626;
+}
+.kform__guide-auto {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0a7c4a;
+}
+.kform__pickcount {
+  margin-left: auto;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(15, 15, 22, 0.4);
+}
+.kform__pickcount em {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(15, 15, 22, 0.4);
+}
+.kform__pickcount.is-low {
+  color: #b45309;
+}
+.kform__pickcount.is-ok {
+  color: #16a34a;
+}
+.kform__pickcount.is-over {
+  color: #dc2626;
+}
+
+.kpick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kpick__group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.kpick__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.kpick__group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  align-self: center;
+  flex-shrink: 0;
+}
+.kpick__group-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.kpick__group-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(15, 15, 22, 0.45);
+}
+.kpick__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kpick__chip {
+  padding: 6px 13px;
+  font-family: "Pretendard", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: rgba(15, 15, 22, 0.72);
+  background: #fff;
+  border: 1px solid rgba(15, 15, 22, 0.16);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease,
+    color 0.14s ease, transform 0.14s ease;
+}
+.kpick__chip:hover:not(:disabled) {
+  border-color: rgba(15, 15, 22, 0.4);
+  transform: translateY(-1px);
+}
+.kpick__chip.is-on {
+  background: #0a0a12;
+  color: #fafafa;
+  border-width: 2px;
+  font-weight: 700;
+}
+.kpick__chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.kform__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 15, 22, 0.1);
+}
+.kform__field--inline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.kform__custom,
+.kform__field--inline .kform__select {
+  width: 100%;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid rgba(15, 15, 22, 0.16);
+  border-radius: 5px;
+  outline: none;
+}
+.kchip--removable {
+  cursor: pointer;
+  border-style: dashed;
+}
+.kchip--removable:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
 .kform__field {
   display: flex;
   flex-direction: column;
@@ -372,6 +521,18 @@
   margin-right: 4px;
 }
 
+.kchips__desc {
+  margin: 0 0 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(15, 15, 22, 0.6);
+  word-break: keep-all;
+}
+.kchips__desc strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .kchips__flow {
   display: flex;
   flex-wrap: wrap;
@@ -415,6 +576,30 @@
 }
 
 .kchip--tech:hover {
+  background: #1c1c2a;
+  border-color: #1c1c2a;
+}
+
+/* 직무 유형 테스트 추천 키워드: 점선=추가 가능, 검은 채움=이미 선택됨 */
+.kchip--reco {
+  background: #fff;
+  color: rgba(15, 15, 22, 0.78);
+  border-style: dashed;
+  border-color: rgba(15, 15, 22, 0.32);
+  cursor: pointer;
+}
+.kchip--reco:hover {
+  background: rgba(15, 15, 22, 0.05);
+  border-color: rgba(15, 15, 22, 0.5);
+  transform: translateY(-1px);
+}
+.kchip--reco.is-on {
+  background: #0a0a12;
+  color: #fafafa;
+  border-style: solid;
+  border-color: #0a0a12;
+}
+.kchip--reco.is-on:hover {
   background: #1c1c2a;
   border-color: #1c1c2a;
 }

@@ -20,6 +20,15 @@
   min-height: 0;
 }
 
+/* 사진 제거(클라이언트 요청) — 헤드라인 단일 컬럼, 우측은 로봇 레이어가 채움 */
+.instructor--no-portrait .instructor__hero {
+  grid-template-columns: 1fr;
+}
+
+.instructor--no-portrait .instructor__headline {
+  max-width: min(900px, 66%);
+}
+
 .instructor__portrait {
   position: relative;
   margin: 0;
@@ -136,10 +145,11 @@
   gap: clamp(3px, 0.3vw, 6px);
 }
 
+/* 두 직함 모두 볼드(클라이언트 요청) */
 .instructor__titles li {
   font-family: var(--sans);
-  font-size: clamp(15px, 1.15vw, 18px);
-  font-weight: 600;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 700;
   line-height: 1.4;
   letter-spacing: -0.005em;
   color: #0a0a12;
@@ -147,8 +157,8 @@
 }
 
 .instructor__titles li + li {
-  color: rgba(15, 15, 22, 0.62);
-  font-weight: 500;
+  color: #0a0a12;
+  font-weight: 700;
 }
 
 .instructor__rule {
@@ -159,25 +169,18 @@
   border-top: 1px solid rgba(15, 15, 22, 0.4);
 }
 
-.instructor__quote {
+/* 강사 포지셔닝 한 줄(본문 인용문 제거 후 대체) */
+.instructor__tagline {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(14.5px, 1.12vw, 17px);
-  line-height: 1.65;
-  letter-spacing: 0.005em;
-  color: rgba(15, 15, 22, 0.78);
-  word-break: keep-all;
-  max-width: 66ch;
-  text-wrap: pretty;
-  hanging-punctuation: first;
-}
-
-.instructor__quote em {
-  font-family: var(--display);
-  font-style: italic;
+  font-size: clamp(15px, 1.15vw, 18px);
   font-weight: 500;
-  color: #0a0a12;
-  padding: 0 0.05em;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  color: rgba(15, 15, 22, 0.72);
+  word-break: keep-all;
+  max-width: 60ch;
+  text-wrap: pretty;
 }
 
 /* ---------- Row Head (shared) ---------- */

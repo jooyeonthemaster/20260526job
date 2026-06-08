@@ -32,7 +32,7 @@ export function mergeSections(
 /**
  * Parses streaming output from /api/gemini-stream into partial sections.
  * Output format from API:
- *   ## SECTION growth
+ *   ## SECTION school
  *   TITLE: [...]
  *   BODY:
  *   ...
@@ -56,8 +56,11 @@ export function parseDraftStream(text: string): {
     return { sections: emptySections, qualityReport: null };
   }
 
-  const sectionRegex =
-    /##\s+SECTION\s+(growth|personality|motivation|competency|ambition)\s*\n?/gi;
+  // 섹션 키는 sectionOrder 에서 동적으로 가져온다(모델이 바뀌어도 자동 추적).
+  const sectionRegex = new RegExp(
+    `##\\s+SECTION\\s+(${sectionOrder.join("|")})\\s*\\n?`,
+    "gi",
+  );
   const qualityRegex = /##\s+QUALITY\s*\n?/i;
 
   const matches: { key: SectionKey; head: number; body: number }[] = [];
@@ -74,13 +77,13 @@ export function parseDraftStream(text: string): {
   const qualityHead = qm ? qm.index : -1;
   const qualityBody = qm ? qm.index + qm[0].length : -1;
 
-  const next: DraftSections = {
-    growth: { ...emptySections.growth },
-    personality: { ...emptySections.personality },
-    motivation: { ...emptySections.motivation },
-    competency: { ...emptySections.competency },
-    ambition: { ...emptySections.ambition },
-  };
+  const next: DraftSections = sectionOrder.reduce<DraftSections>(
+    (acc, key) => {
+      acc[key] = { ...emptySections[key] };
+      return acc;
+    },
+    {} as DraftSections,
+  );
 
   for (let i = 0; i < matches.length; i++) {
     const start = matches[i].body;

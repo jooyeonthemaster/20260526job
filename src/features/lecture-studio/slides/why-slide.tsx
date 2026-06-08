@@ -15,7 +15,7 @@ export function WhySlide() {
             <span className="why-bubble__pulse" aria-hidden />
             <span>Now Speaking</span>
           </span>
-          <span className="why-bubble__counter">N°02 · 01/02</span>
+          <span className="why-bubble__counter">Why now</span>
         </header>
 
         <span className="why-bubble__divider" aria-hidden />
@@ -23,20 +23,22 @@ export function WhySlide() {
         {/* Body */}
         <div className="why-bubble__body">
           <p className="why-bubble__lead fx" style={fx(280)}>
-            스토리는 있지만 정리가 안 되는,
+            묻지마 지원서를 가려내는 시대,
           </p>
 
           <h3 className="why-bubble__headline fx" style={fx(440)}>
-            <em>항목별 자기소개서</em>
+            <em>영혼 없는 자소서의 문제는</em>
             <br />
-            <em>작성 방법.</em>
+            <em>배치와 해석의 부재.</em>
           </h3>
         </div>
 
         {/* Footer */}
         <footer className="why-bubble__foot fx" style={fx(640)}>
           <span className="why-bubble__rule" aria-hidden />
-          <span className="why-bubble__byline">지금부터 알려드릴게요</span>
+          <span className="why-bubble__byline">
+            인성·태도 + 직무역량을 의도된 문장으로
+          </span>
           <span className="why-bubble__arrow" aria-hidden>
             <svg viewBox="0 0 18 12" fill="none">
               <path

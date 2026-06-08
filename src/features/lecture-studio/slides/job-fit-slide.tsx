@@ -7,6 +7,7 @@ import {
   BrainCircuit,
   Download,
   Loader2,
+  RotateCcw,
   Sparkles,
   Target,
 } from "lucide-react";
@@ -21,7 +22,31 @@ import type { StudioPayload } from "@/lib/types";
 
 type Phase = "question" | "report";
 
-export function JobFitSlide({ payload }: { payload: StudioPayload }) {
+// 리포트에서 '강점'으로 분류된 성향·역량 키워드만 뽑아 키워드 슬라이드 추천 풀로 넘긴다.
+// keywordCloud의 strong 톤만 사용하고, 라틴 문자가 든 키워드(Spring Boot·AWS·JPA 등
+// 날 기술/제품명)는 안전망으로 제외한다 — '강점 키워드'는 인성·태도·성향 단어여야 한다.
+function extractRecommendedKeywords(report: JobFitReport): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of report.visualSummary.keywordCloud) {
+    if (item.tone !== "strong") continue;
+    const k = (item.text || "").trim();
+    if (!k || k.endsWith("보강") || seen.has(k)) continue;
+    if (/[A-Za-z]/.test(k)) continue; // 기술·제품명 컷
+    seen.add(k);
+    out.push(k);
+  }
+  return out;
+}
+
+export function JobFitSlide({
+  payload,
+  onRecommendKeywords,
+}: {
+  payload: StudioPayload;
+  // 리포트 완료 시 추천 강점 키워드를 상위로 올려 키워드 슬라이드에서 자동 선택/추천에 쓴다.
+  onRecommendKeywords?: (keywords: string[]) => void;
+}) {
   const [phase, setPhase] = useState<Phase>("question");
   const [activeIndex, setActiveIndex] = useState(0);
   const [answers, setAnswers] = useState<JobFitAnswer[]>([]);
@@ -31,7 +56,9 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
   const [error, setError] = useState("");
 
   const total = jobFitQuestions.length;
-  const question = jobFitQuestions[activeIndex];
+  // activeIndex가 어떤 경로로든(빠른 연타 등) 범위를 벗어나도 렌더가 깨지지 않게 방어.
+  const safeIndex = Math.min(Math.max(activeIndex, 0), total - 1);
+  const question = jobFitQuestions[safeIndex];
   const summary = useMemo(
     () => summarizeJobFit(answers, payload),
     [answers, payload],
@@ -43,24 +70,37 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
   )?.choiceId;
 
   const choose = (choiceId: "a" | "b") => {
+    if (!question) return;
     setError("");
-    setAnswers((prev) => {
-      const exists = prev.some((answer) => answer.questionId === question.id);
-      const next = exists
-        ? prev.map((answer) =>
-            answer.questionId === question.id
-              ? { ...answer, choiceId }
-              : answer,
-          )
-        : [...prev, { questionId: question.id, choiceId }];
-      return next;
-    });
+    const qId = question.id;
+    const exists = answers.some((answer) => answer.questionId === qId);
+    const nextAnswers = exists
+      ? answers.map((answer) =>
+          answer.questionId === qId ? { ...answer, choiceId } : answer,
+        )
+      : [...answers, { questionId: qId, choiceId }];
+    setAnswers(nextAnswers);
 
-    if (activeIndex < total - 1) {
-      window.setTimeout(() => setActiveIndex((index) => index + 1), 160);
-    } else {
-      window.setTimeout(() => setPhase("report"), 160);
-    }
+    // 다음 스텝은 '첫 미응답 문항' 기준. 14개를 모두 응답했을 때만 리포트로 넘어간다.
+    // (점프·연타로 일부 문항이 비어도 리포트에 진입해 빈 화면이 되는 것을 막는다.)
+    window.setTimeout(() => {
+      const answeredIds = new Set(nextAnswers.map((a) => a.questionId));
+      const firstUnanswered = jobFitQuestions.findIndex(
+        (q) => !answeredIds.has(q.id),
+      );
+      if (firstUnanswered === -1) setPhase("report");
+      else setActiveIndex(firstUnanswered);
+    }, 160);
+  };
+
+  // 리포트가 막다른 빈 상태일 때 첫 미응답 문항으로 되돌려 보낸다.
+  const resumeUnanswered = () => {
+    const answeredIds = new Set(answers.map((a) => a.questionId));
+    const firstUnanswered = jobFitQuestions.findIndex(
+      (q) => !answeredIds.has(q.id),
+    );
+    setActiveIndex(firstUnanswered === -1 ? 0 : firstUnanswered);
+    setPhase("question");
   };
 
   const generateReport = useCallback(async () => {
@@ -83,11 +123,13 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
       if (!response.ok) {
         throw new Error(data?.detail || data?.error || "직무 분석 실패");
       }
-      setReport(data as JobFitReport);
+      const reportData = data as JobFitReport;
+      setReport(reportData);
+      onRecommendKeywords?.(extractRecommendedKeywords(reportData));
     } catch (e) {
       setError(
         (e as { name?: string })?.name === "AbortError"
-          ? "AI 분석 응답 시간이 초과되었습니다. 질문 응답과 자소서 데이터는 유지되어 있으니 다시 분석을 실행해주세요."
+          ? "AI 분석 응답 시간이 초과되었습니다. 질문 응답과 이력서 데이터는 유지되어 있으니 다시 분석을 실행해주세요."
           : e instanceof Error
             ? e.message
             : "AI 분석 호출에 실패했습니다.",
@@ -96,7 +138,7 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
       window.clearTimeout(timeout);
       setLoading(false);
     }
-  }, [answers, payload, summary, total]);
+  }, [answers, onRecommendKeywords, payload, summary, total]);
 
   useEffect(() => {
     if (phase !== "report") return;
@@ -113,7 +155,13 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
   const next = () => {
     if (!selectedChoiceId) return;
     if (activeIndex >= total - 1) {
-      setPhase("report");
+      // 마지막 문항에서도 전부 응답했을 때만 리포트로. 빈 문항이 있으면 거기로.
+      const answeredIds = new Set(answers.map((a) => a.questionId));
+      const firstUnanswered = jobFitQuestions.findIndex(
+        (q) => !answeredIds.has(q.id),
+      );
+      if (firstUnanswered === -1) setPhase("report");
+      else setActiveIndex(firstUnanswered);
       return;
     }
     setActiveIndex((index) => Math.min(total - 1, index + 1));
@@ -173,7 +221,7 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
                 <p>{question.insight}</p>
               </div>
               <div className="job-fit__question-meta">
-                <span>{String(activeIndex + 1).padStart(2, "0")}</span>
+                <span>{String(safeIndex + 1).padStart(2, "0")}</span>
                 <em>/ {String(total).padStart(2, "0")}</em>
               </div>
             </header>
@@ -181,7 +229,7 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
             <div className="job-fit__axis-row">
               <span>{question.axis}</span>
               <div className="job-fit__progress" aria-hidden>
-                <i style={{ width: `${((activeIndex + 1) / total) * 100}%` }} />
+                <i style={{ width: `${((safeIndex + 1) / total) * 100}%` }} />
               </div>
               <strong>{progress}% 응답</strong>
             </div>
@@ -235,7 +283,7 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
                   <button
                     key={item.id}
                     type="button"
-                    className={`${index === activeIndex ? "is-active" : ""}${
+                    className={`${index === safeIndex ? "is-active" : ""}${
                       answers.some((answer) => answer.questionId === item.id)
                         ? " is-done"
                         : ""
@@ -261,7 +309,11 @@ export function JobFitSlide({ payload }: { payload: StudioPayload }) {
             loading={loading}
             report={report}
             summary={summary}
+            answeredCount={answeredCount}
+            total={total}
             onBack={() => setPhase("question")}
+            onResume={resumeUnanswered}
+            onRetake={reset}
             onDownload={downloadReport}
             onRegenerate={generateReport}
             downloading={downloading}
@@ -283,7 +335,11 @@ function ReportView({
   loading,
   report,
   summary,
+  answeredCount,
+  total,
   onBack,
+  onResume,
+  onRetake,
   onDownload,
   onRegenerate,
   downloading,
@@ -292,7 +348,11 @@ function ReportView({
   loading: boolean;
   report: JobFitReport | null;
   summary: ReturnType<typeof summarizeJobFit>;
+  answeredCount: number;
+  total: number;
   onBack: () => void;
+  onResume: () => void;
+  onRetake: () => void;
   onDownload: () => void;
   onRegenerate: () => void;
   downloading: boolean;
@@ -306,9 +366,28 @@ function ReportView({
             <Loader2 size={28} className="job-fit__spin" />
             <h3>AI가 리포트를 분석 중입니다</h3>
             <p>
-              자소서 5개 섹션과 14개 응답을 비교해 직무 적합도, 준비도,
+              입력한 이력서와 14개 응답을 분석해 직무 적합도, 준비도,
               부족한 증거, 액션 플랜 시각화 데이터를 생성하고 있습니다.
             </p>
+          </>
+        ) : answeredCount < total ? (
+          <>
+            <BrainCircuit size={30} />
+            <h3>아직 응답이 끝나지 않았습니다</h3>
+            <p>
+              {total - answeredCount}개 문항이 남아 있어요. 14개를 모두 답하면 AI가
+              분석을 시작합니다.
+            </p>
+            <div className="job-fit__loading-actions">
+              <button
+                type="button"
+                className="job-fit__icon-btn job-fit__icon-btn--solid"
+                onClick={onResume}
+              >
+                <ArrowRight size={15} />
+                <span>남은 {total - answeredCount}개 문항 풀기</span>
+              </button>
+            </div>
           </>
         ) : (
           <>
@@ -399,7 +478,7 @@ function ReportView({
         <section className="job-fit-report__panel job-fit-report__panel--wide">
           <header>
             <Target size={16} />
-            <h4>자소서 섹션 × 검사 응답 교차 분석</h4>
+            <h4>자소서 항목별 준비 가이드 (검사 응답 기반)</h4>
           </header>
           <div className="job-fit-report__section-map">
             {report.visualSummary.sectionComparisons.map((item, index) => (
@@ -412,13 +491,13 @@ function ReportView({
                   <b style={{ width: `${item.alignment}%` }} />
                 </i>
                 <dl>
-                  <dt>자소서 근거</dt>
+                  <dt>현재 상태</dt>
                   <dd>{item.coverLetterEvidence}</dd>
                   <dt>응답 신호</dt>
                   <dd>{item.answerSignal}</dd>
                   <dt>보강 지점</dt>
                   <dd>{item.gap}</dd>
-                  <dt>수정 액션</dt>
+                  <dt>준비 액션</dt>
                   <dd>{item.action}</dd>
                 </dl>
               </article>
@@ -527,6 +606,16 @@ function ReportView({
         <button type="button" className="job-fit__icon-btn" onClick={onBack}>
           <ArrowLeft size={16} />
           <span>질문으로</span>
+        </button>
+        <button
+          type="button"
+          className="job-fit__icon-btn"
+          onClick={onRetake}
+          disabled={loading}
+          title="응답을 모두 지우고 처음부터 다시 검사합니다"
+        >
+          <RotateCcw size={15} />
+          <span>재검사</span>
         </button>
         <button
           type="button"

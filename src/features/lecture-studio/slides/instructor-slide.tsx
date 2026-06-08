@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import { instructor } from "@/lib/lecture-data";
 import { instructorProofs } from "../content";
 import { highlightHeadword } from "../utils";
@@ -9,24 +8,8 @@ const fx = (delay: number): CSSProperties =>
 
 export function InstructorSlide() {
   return (
-    <div className="instructor">
+    <div className="instructor instructor--no-portrait">
       <section className="instructor__hero">
-        <figure className="instructor__portrait">
-          <Image
-            src="/kihong-profile.png"
-            alt="김기홍 강사"
-            width={520}
-            height={650}
-            priority
-            className="instructor__portrait-img"
-          />
-          <figcaption className="instructor__plate">
-            <span className="instructor__plate-mark">N°01</span>
-            <span className="instructor__plate-sep" aria-hidden>·</span>
-            <span className="instructor__plate-text">Instructor</span>
-          </figcaption>
-        </figure>
-
         <div className="instructor__headline">
           <span className="instructor__eyebrow fx" style={fx(180)}>
             A Lecture by
@@ -40,13 +23,11 @@ export function InstructorSlide() {
             ))}
           </ul>
           <hr className="instructor__rule fx" style={fx(440)} />
-          <blockquote className="instructor__quote fx" style={fx(520)}>
-            “영혼 없는 자소서”의 문제는 스토리 부재가 아니라{" "}
-            <em>배치와 해석의 부재</em>입니다.
-            <br />
-            경험을 항목별 역할에 맞게 나누고, 인성·태도와 직무역량을 분리해
-            설득력 있는 문장으로 정리합니다.
-          </blockquote>
+          {instructor.tagline ? (
+            <p className="instructor__tagline fx" style={fx(520)}>
+              {instructor.tagline}
+            </p>
+          ) : null}
         </div>
       </section>
 

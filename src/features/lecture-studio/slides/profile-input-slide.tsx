@@ -160,7 +160,7 @@ export function ProfileInputSlide({
   };
 
   const isPristine = (Object.keys(profile) as (keyof StudentProfile)[])
-    .filter((k) => k !== "tone")
+    .filter((k) => k !== "tone" && k !== "motivationTrack")
     .every((k) => (profile[k] as string) === "");
 
   return (
@@ -193,9 +193,8 @@ export function ProfileInputSlide({
         </button>
       </div>
 
-      <Section num="01" title="개인 신상" meta="7 fields">
+      <Section num="01" title="개인 신상" meta="6 fields">
         <Field label="성명 (한글)" {...Bind("name")} />
-        <Field label="한자" {...Bind("nameHanja")} />
         <Field label="영문" {...Bind("nameEng")} />
         <Field label="생년월일" placeholder="YYYY.MM.DD" {...Bind("birth")} />
         <Field
@@ -237,6 +236,45 @@ export function ProfileInputSlide({
           placeholder="신입 / 3년차"
           {...Bind("careerType")}
         />
+        <div className="pinput pinput--full">
+          <label className="pinput__label">
+            지원 동기 트랙 — 대상 기업이 정해졌나요?
+          </label>
+          <div className="pform__track" role="group" aria-label="지원 동기 트랙">
+            <button
+              type="button"
+              className={`pform__track-btn${
+                profile.motivationTrack !== "company" ? " is-active" : ""
+              }`}
+              onClick={() => {
+                updateProfile("motivationTrack", "job");
+                updateProfile("targetCompanyInfo", "");
+              }}
+            >
+              <strong>직무 중심</strong>
+              <span>대상 기업 미정 · 직무 자체로 (서울시 과정 기본)</span>
+            </button>
+            <button
+              type="button"
+              className={`pform__track-btn${
+                profile.motivationTrack === "company" ? " is-active" : ""
+              }`}
+              onClick={() => updateProfile("motivationTrack", "company")}
+            >
+              <strong>기업 맞춤형</strong>
+              <span>LG·삼성 등 지원 기업 정해짐 · 기업 정보 반영</span>
+            </button>
+          </div>
+        </div>
+        {profile.motivationTrack === "company" && (
+          <Area
+            label="지원 기업 정보 (사업 구조 · 최근 이슈 · 인재상 — 복붙 말고 핵심만)"
+            span="full"
+            rows={2}
+            placeholder="예) 클라우드 인프라 사업 확대 중 · 안정성·대용량 트래픽 처리 역량 중시"
+            {...Bind("targetCompanyInfo")}
+          />
+        )}
       </Section>
 
       <Section num="03" title="학력 사항" meta="4 fields">
@@ -308,6 +346,40 @@ export function ProfileInputSlide({
 
       <Section
         num="06"
+        title="직무 역량 (타임라인 구분)"
+        meta="자소서 ‘직무 역량’ 항목 — 섞이지 않게"
+        extra={
+          <p className="pform__note">
+            대학에서 배운 역량과 직무 교육과정에서 익힌 역량을 <strong>구분</strong>해
+            입력하세요. AI가 두 출처를 섞지 않고 타임라인 순서로 정리합니다.
+          </p>
+        }
+      >
+        <Area
+          label="① 대학·전공에서 배운 직무 역량"
+          span="full"
+          rows={2}
+          placeholder="예) 컴퓨터공학 전공 — 자료구조·알고리즘·데이터베이스·운영체제, 객체지향 설계, SQL 모델링"
+          {...Bind("competencyUniversity")}
+        />
+        <Area
+          label="② 직무 교육과정에서 습득한 역량 (가장 최근·구체적으로)"
+          span="full"
+          rows={2}
+          placeholder="예) 50일 AI 과정 — 에이전트 AI 구축, AI 영상 콘텐츠 제작, AI 마케팅 / 또는 Spring 결제 API 직접 구현·AWS 배포"
+          {...Bind("competencyTraining")}
+        />
+        <Area
+          label="③ 기타 자기주도 역량 (자격증·사이드 프로젝트 등)"
+          span="full"
+          rows={2}
+          placeholder="예) 정보처리기사 · 리눅스마스터 2급, 토이 API 서버 30일 운영(GitHub 정리)"
+          {...Bind("competencyEtc")}
+        />
+      </Section>
+
+      <Section
+        num="07"
         title="사용 가능 기술 · 도구"
         meta="직군 무관 · 6 항목"
         extra={
@@ -382,7 +454,7 @@ export function ProfileInputSlide({
         />
       </Section>
 
-      <Section num="07" title="대표 프로젝트" meta="업무 관련">
+      <Section num="08" title="대표 프로젝트" meta="업무 관련">
         <Field
           label="프로젝트 제목"
           span="full"
@@ -402,11 +474,18 @@ export function ProfileInputSlide({
         />
       </Section>
 
-      <Section num="08" title="경력 · 활동" meta="optional">
+      <Section num="09" title="경력 · 활동 · 일 경험" meta="자소서 ‘일 경험’ 항목 연동">
         <Area
-          label="경력사항 (인턴·아르바이트 포함)"
+          label="일 경험 (사회생활·알바·인턴 — 자소서 ‘일 경험’ STAR 소재)"
           span="full"
           rows={3}
+          placeholder={"예) 물류센터 분류 알바 · YYYY.MM ~ YYYY.MM\n- 동선 최적화 제안으로 작업 시간 하루 20분 단축 (책임감·개선)"}
+          {...Bind("workExperience")}
+        />
+        <Area
+          label="경력사항 (정식 경력·인턴)"
+          span="full"
+          rows={2}
           placeholder={"OOO 강사 · OOOO입시학원 · YYYY.MM ~ YYYY.MM\n- 업무 내용 및 성과"}
           {...Bind("career")}
         />
@@ -438,15 +517,15 @@ export function ProfileInputSlide({
         />
       </Section>
 
-      <Section num="09" title="자기소개서 핵심 단서" meta="해석을 위한 입력">
+      <Section num="10" title="자기소개서 핵심 단서" meta="해석을 위한 입력">
         <Area
-          label="가치관 한 문장 (성장과정 항목 핵심)"
+          label="가치관 한 문장 (학창 시절 항목 핵심)"
           span="full"
           rows={2}
           {...Bind("value")}
         />
         <Area
-          label="함께하고 싶은 팀 (입사 후 포부 활용)"
+          label="함께하고 싶은 팀 (지원 동기·포부 활용)"
           span="full"
           rows={2}
           {...Bind("desiredTeam")}

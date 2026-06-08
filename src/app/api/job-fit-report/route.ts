@@ -279,6 +279,10 @@ async function callGemini(
     model,
   )}:generateContent?key=${apiKey}`;
 
+  // gemini-2.5/3.x flash는 thinking 토큰이 출력 예산을 잠식해, 큰 JSON 리포트가
+  // 잘려 파싱 실패(=분석 먹통)할 수 있다 → thinking을 끈다.
+  const isThinkingModel = /gemini-(2\.5|3)/i.test(model);
+
   let response: Response;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 70000);
@@ -297,6 +301,7 @@ async function callGemini(
             ? { responseSchema: options.responseSchema }
             : {}),
           maxOutputTokens: options?.maxOutputTokens ?? 16384,
+          ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }),
     });
@@ -392,8 +397,8 @@ function buildPrompt(
 
   return `너는 한국 취업준비생의 직무 적합도를 분석하는 커리어 전략가이자 데이터 시각화 설계자다.
 검사 결과를 MBTI처럼 가볍게 포장하지 말고, 실제 채용 준비에 바로 쓸 수 있는 직무 추천/근거/액션 플랜으로 작성한다.
-반드시 학생의 자소서 5개 섹션과 14개 이지선다 응답을 서로 비교한다. "응답에서는 X 성향이 강한데, 자소서의 Y 섹션에는 그 증거가 약하다"처럼 교차 분석해야 한다.
-분석은 아래 점수 모델 결과와 학생 프로필, STAR 경험, 자소서 초안을 모두 근거로 삼는다.
+이 테스트는 ‘이력서 입력 직후·자소서를 쓰기 전’ 단계에서 진행된다. 학생의 14개 응답(정성)과 방금 입력한 이력서(정량)를 결합해 분석한다. 자소서 4개 카테고리(학창 시절·일 경험·직무 역량·지원 동기 및 포부)는 ‘앞으로 무엇을 준비할지’ 관점으로 다룬다 — 자소서 본문이 이미 있으면 그 내용과 비교하고, 비어 있으면 각 항목에 어떤 경험·증거를 준비하면 좋을지 응답 신호를 근거로 제안한다.
+분석은 아래 점수 모델 결과와 학생 이력서, STAR 경험, (있다면) 자소서 초안을 근거로 삼는다.
 
 [학생 프로필과 자소서 원자료]
 ${JSON.stringify(payload, null, 2)}
@@ -428,8 +433,9 @@ ${JSON.stringify(fallback, null, 2)}
 5. 학생이 입력한 지원 직무와 검사 결과가 다르면 부드럽지만 분명하게 말한다.
 6. 취준생에게 도움이 되는 현실 조언을 포함한다: 채용공고 분석, 포트폴리오, 자소서/면접, 역량 공백.
 7. 시각화용 데이터는 실제 화면에 바로 그릴 수 있게 숫자와 짧은 문장으로 제공한다.
-8. sectionComparisons는 성장과정, 성격의 장단점, 직무 지원동기, 보유 직무역량, 입사 후 포부 5개를 반드시 모두 포함한다.
-9. 각 sectionComparisons 항목은 자소서의 실제 문장/내용 근거와 검사 응답 신호를 비교해야 한다.
+8. sectionComparisons는 학창 시절, 일 경험, 직무 역량, 지원 동기 및 포부 4개를 반드시 모두 포함한다.
+9. 각 sectionComparisons 항목은 검사 응답 신호를 근거로 그 항목에 어떤 경험·증거를 준비하면 좋을지 제안한다(이미 작성된 자소서가 있으면 그 내용과 비교). 자소서 작성 전이면 coverLetterEvidence 에는 "아직 작성 전 — 준비 필요"처럼 적는다.
+10. keywordCloud의 strong 톤 키워드는 자소서 '강점 키워드'로 바로 쓸 수 있는 인성·태도·직무 성향 단어로만 쓴다(예: 책임감, 꼼꼼함, 문제해결력, 협업, 분석력, 끈기, 주도성, 소통력, 학습 민첩성). 특정 기술·도구·제품·프레임워크·자격증명(Spring Boot, AWS, JPA, MySQL, REST API, 정보처리기사 등)은 strong 키워드에 절대 넣지 마라 — 그런 기술명은 resumeKeywords 에만 둔다. strong 키워드는 직무에 상관없이 통하는 일반 강점어여야 한다.
 
 [출력 JSON 스키마]
 마크다운 코드블록 없이 JSON만 출력한다.
@@ -451,11 +457,11 @@ ${JSON.stringify(fallback, null, 2)}
       { "role": "직무명", "family": "직무군", "fit": 0, "reason": "응답+자소서 기반 매칭 근거" }
     ],
     "keywordCloud": [
-      { "text": "키워드", "weight": 0, "tone": "strong" }
+      { "text": "강점 성향 키워드(책임감·문제해결력 등, 기술·제품명 금지)", "weight": 0, "tone": "strong" }
     ],
     "sectionComparisons": [
       {
-        "section": "성장과정",
+        "section": "학창 시절",
         "coverLetterEvidence": "자소서 섹션에서 확인한 실제 근거",
         "answerSignal": "14문항 응답에서 드러난 신호",
         "alignment": 0,
@@ -684,8 +690,9 @@ function normalizeSectionComparisons(
       ...item,
       alignment: normalizeScore(item.alignment),
     }))
-    .slice(0, 5);
-  return list.length === 5 ? list : fallback;
+    .slice(0, 4);
+  // 자소서 카테고리가 4개로 바뀌었으므로 4개를 모두 받았을 때만 AI 결과를 채택.
+  return list.length === 4 ? list : fallback;
 }
 
 function normalizePreparationBars(

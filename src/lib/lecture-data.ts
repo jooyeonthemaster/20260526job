@@ -11,138 +11,118 @@ import type {
   TalentArchetype,
 } from "@/lib/types";
 
+// 최종 4개 카테고리. 순서: 학창 시절 → 일 경험 → 직무 역량 → 지원 동기 및 포부
 export const sectionOrder: SectionKey[] = [
-  "growth",
-  "personality",
-  "motivation",
+  "school",
+  "work",
   "competency",
-  "ambition",
+  "motivation",
 ];
 
 export const sectionLabels: Record<SectionKey, string> = {
-  growth: "성장과정",
-  personality: "성격의 장단점",
-  motivation: "직무 지원동기",
-  competency: "보유 직무역량",
-  ambition: "입사 후 포부",
+  school: "학창 시절",
+  work: "일 경험",
+  competency: "직무 역량",
+  motivation: "지원 동기 및 포부",
 };
 
+// 클라이언트 요청: 분량 전부 500자로 통일(기존 보유 직무역량 1000자 폐지).
 export const sectionTargets: Record<SectionKey, string> = {
-  growth: "500자 내외",
-  personality: "500자 내외",
+  school: "500자 내외",
+  work: "500자 내외",
+  competency: "500자 내외",
   motivation: "500자 내외",
-  competency: "1000자 내외",
-  ambition: "500자 내외",
 };
 
 export const sectionAccent: Record<SectionKey, string> = {
-  growth: "#6366f1",
-  personality: "#8b5cf6",
-  motivation: "#ec4899",
+  school: "#6366f1",
+  work: "#0ea5e9",
   competency: "#06b6d4",
-  ambition: "#10b981",
+  motivation: "#10b981",
 };
 
+// STAR 스토리는 학창 시절·일 경험 두 카테고리에만 들어간다.
+export const storySectionOrder: SectionKey[] = ["school", "work"];
+
 export const sectionGuides: Record<SectionKey, SectionGuide> = {
-  growth: {
+  school: {
     intent:
-      "성장 배경을 시간순으로 나열하지 않는다. 지금의 직무 태도로 이어진 가치관의 근거를 두괄식으로 보여준다.",
+      "성장과정과 성격의 장단점을 하나로 묶는다. 학창 시절의 한 장면에서 형성된 가치관·성격 장점을, 지금의 직무 태도로 두괄식으로 연결한다. (인성·태도 — STAR 스토리)",
     formula: [
-      "한줄 소제목 — 핵심 가치 압축",
-      "S1. 가치관 두괄식 선언",
-      "S2. 가치관이 형성된 계기 (S-T-A-R 구조)",
-      "S3. 지원 직무에서 가치관이 발휘되는 방식",
+      "한줄 소제목 — 핵심 가치·성격 장점 압축",
+      "S1. 가치관·성격 장점 두괄식 선언",
+      "S2. 학창 시절 경험 (S-T-A-R 구조로 자연스럽게)",
+      "S3. 지원 직무에서 그 태도가 발휘되는 방식",
     ],
     evidence: [
-      "가정·학교·훈련 과정에서 반복된 행동 패턴",
-      "문제를 해결한 구체적 장면 1개",
-      "현재 지원 직무와 연결되는 태도 키워드",
+      "학창 시절 반복된 행동 패턴과 선택의 이유",
+      "팀·관계 속에서 맡은 역할과 문제 해결 장면 1개",
+      "현재 지원 직무로 이어지는 태도 키워드",
     ],
     cautions: [
-      "출생부터 시작하는 연대기 금지",
+      "출생부터 시작하는 연대기·가족 자랑 금지",
+      "단점은 길게 쓰지 않고 장점 중심으로",
       "감성적 추억담 대신 직무로 이어지는 행동의 단서",
-      "가족 자랑은 본인의 강점이 아니다",
     ],
   },
-  personality: {
+  work: {
     intent:
-      "제출 문서에서는 장점만 쓴다. 단점은 면접용 답변으로 따로 정리한다. 직무 수행에 유리한 성격 장점을 사례로 설득한다.",
+      "아르바이트·인턴·대외활동 등 사회 경험에서 보여준 책임감·협업·문제해결을 직무 태도로 연결한다. 신입이라도 알바 경험이 사회성과 태도를 증명한다. (인성·태도 — STAR 스토리)",
     formula: [
-      "한줄 소제목 — 장점 키워드 명시",
-      "S1. 장점 1: 선언 + STAR 사례",
-      "S2. 장점 2: 선언 + STAR 사례",
-      "S3. 직무 적합성으로 마무리",
+      "한줄 소제목 — 일 경험에서 드러난 태도",
+      "S1. 일 경험에서 보여준 태도 두괄식 선언",
+      "S2. 사회생활·알바·인턴 경험 (S-T-A-R 구조)",
+      "S3. 그 경험이 지원 직무에 주는 강점으로 마무리",
     ],
     evidence: [
-      "팀 프로젝트에서 맡았던 역할",
-      "갈등 조율 또는 일정 사수 경험",
-      "스스로 일을 찾아 수행한 사례",
+      "아르바이트·인턴·대외활동의 구체 업무",
+      "책임 완수·갈등 조율·개선 제안 장면",
+      "정량 성과(시간 단축, 오류 감소 등)",
     ],
     cautions: [
-      "장점 단점을 한 문단에 같이 쓰지 않는다",
-      "두루뭉술한 형용사 대신 행동 결과",
-      "‘성실합니다’ 같은 폐쇄적 단어는 사례 없이는 금지",
-    ],
-  },
-  motivation: {
-    intent:
-      "영혼 없는 지원동기는 묻지마 지원자를 가려내기 위한 함정이다. 직무·기업·나의 준비가 한 문단에서 맞물리게 만든다.",
-    formula: [
-      "한줄 소제목 — 회사·직무 연결 메시지",
-      "S1. 왜 이 직무인가 (개인 동기)",
-      "S2. 지식·기술·태도 준비 요약",
-      "S3. 기업/산업 맥락 (사업 구조, 시장 동향)",
-      "S4. 입사 후 맡고 싶은 일",
-    ],
-    evidence: [
-      "지원 기업의 사업 구조와 최근 이슈",
-      "산업의 글로벌 동향과 발전 방향",
-      "학교·개인 학습으로 축적한 노력",
-    ],
-    cautions: [
-      "기업 IR 자료 복사 금지 — 나의 해석을 넣는다",
-      "‘귀사의 비전에 공감하여’ 같은 빈말 금지",
-      "지원기업이 미정이면 직무 선택 이유에 집중",
+      "‘대학 팀 프로젝트’만 쓰는 뻔한 경험은 지양",
+      "감상만 적고 본인 행동·역할이 빠지지 않게",
+      "작은 알바라도 태도를 보여주면 좋은 소재",
     ],
   },
   competency: {
     intent:
-      "NCS 직무기술서 관점으로 지식, 기술, 태도를 분리해서 실무 수행 가능성을 증명한다. 자기소개서의 가장 긴 항목이므로 구조가 생명이다.",
+      "보유 직무역량과 ‘직무를 위한 노력’을 하나로 묶는다. 대학에서 배운 역량과 직무 교육과정에서 습득한 역량을 타임라인으로 구분해, 지금 할 수 있는 것을 구체적으로 증명한다. (데이터 기반 — 스토리 아님)",
     formula: [
       "한줄 소제목 — 직무 핵심 역량 선언",
-      "S1. 지식 — 직무에 필요한 학습 결과",
-      "S2. 기술 — 구현 가능한 기술과 프로젝트 적용",
-      "S3. 태도 — 직무에 맞는 2가지 태도 + 사례",
+      "S1. 대학·전공에서 쌓은 지식·기술",
+      "S2. 직무 교육과정에서 습득한 실무 역량 (구체 도구·결과물)",
+      "S3. 지금 수행 가능한 직무로 마무리",
     ],
     evidence: [
-      "Java/Spring/DB/웹표준 등 실제 훈련 내역",
-      "프로젝트에서 구현한 기능과 역할",
-      "치밀함·요구사항 파악·협업 태도 사례",
+      "전공·자격증·어학 등 정량 데이터",
+      "교육과정 습득 기술 (예: 에이전트 AI, AI 영상 콘텐츠, AI 마케팅)",
+      "프로젝트 결과물과 본인 역할",
     ],
     cautions: [
-      "기술 나열만 하지 않는다 — 어디에 어떻게 썼는지",
-      "지식·기술·태도가 섞이지 않게 분리",
-      "한 가지 태도에 사례 2개씩 짝지어 설득",
+      "기술명만 나열하지 않는다 — 어디에 어떻게 썼는지",
+      "대학에서 배운 것과 교육과정에서 배운 것을 섞지 않는다",
+      "막연히 ‘배웠다’로 끝내지 말고 ‘할 수 있다’로",
     ],
   },
-  ambition: {
+  motivation: {
     intent:
-      "정규직 입사가 아닌 인턴 시작 관점의 포부로 작성한다. 적응 태도, 직무 기여, 인턴 종료 후 목표가 KPI처럼 명확해야 한다.",
+      "직무 지원동기와 입사 후 포부를 한 흐름으로 묶는다. 왜 이 ‘직무’를 선택했는지 + 입사 후 어떻게 기여·성장할지를 연결한다. 대상 기업이 정해지지 않았으면 직무 자체에 집중하고, 정해졌으면 기업 정보로 맞춤화한다. (미래 다짐 — 스토리 아님)",
     formula: [
-      "한줄 소제목 — 인턴 기간의 목표",
-      "S1. 인성·태도로 회사 생활 적응 방식",
-      "S2. 직무역량으로 회사 기여 방식",
-      "S3. 인턴 종료 시점 목표 (정규직 전환·전문가 성장)",
+      "한줄 소제목 — 직무 선택 + 포부 연결 메시지",
+      "S1. 이 직무를 선택한 동기 (개인 동기)",
+      "S2. (기업 지정 시) 기업·산업 맥락과 연결",
+      "S3. 입사 후 기여 방식과 성장 목표",
     ],
     evidence: [
-      "인턴 기간 동안 달성할 업무 성과 지표",
-      "동료에게 도움 줄 수 있는 보조 역량",
-      "회사를 성장시키는 구체적 기여 방식",
+      "직무 선택 계기와 준비한 역량",
+      "(선택) 지원 기업의 사업 구조·산업 동향에 대한 나의 해석",
+      "입사 후 맡고 싶은 일과 종료 시점 목표",
     ],
     cautions: [
-      "‘열정을 다하겠습니다’만 반복하지 않는다",
-      "정규직 가정 포부는 인턴 자소서에 부적합",
-      "막연한 비전보다 측정 가능한 목표",
+      "‘귀사의 비전에 공감하여’ 같은 빈말 금지",
+      "기업 IR·회사 정보 복사 금지 — 나의 해석을 넣는다",
+      "대상 기업이 미정이면 직무 선택 이유에 집중",
     ],
   },
 };
@@ -420,7 +400,6 @@ export const ambitionCautions = [
 
 export const defaultProfile: StudentProfile = {
   name: "박지원",
-  nameHanja: "朴智元",
   nameEng: "Jiwon Park",
   birth: "1999.04.12",
   address: "서울특별시 동작구 사당동 12-3",
@@ -467,23 +446,39 @@ export const defaultProfile: StudentProfile = {
   desiredTeam:
     "요구사항을 명확히 공유하고 코드 리뷰로 함께 성장하는 백엔드 팀",
   tone: "professional",
+  // --- 직무 역량: 대학 / 교육과정 / 기타를 구분 입력(타임라인) ---
+  competencyUniversity:
+    "컴퓨터공학 전공 — 자료구조·알고리즘·데이터베이스·운영체제 기초, 객체지향 설계, SQL 모델링",
+  competencyTraining:
+    "백엔드 개발자 전문과정(6개월) — Spring Boot·JPA로 회원/게시판/결제 API 직접 구현, AWS EC2 배포, Git 협업, 예외 처리·로그 표준화 담당",
+  competencyEtc:
+    "정보처리기사·리눅스마스터 2급, 사이드 프로젝트로 토이 API 서버 30일 운영(GitHub 정리)",
+  // --- 일 경험(학창 시절 알바·인턴·사회생활) ---
+  workExperience:
+    "입시학원 수학 강사(1년 10개월) — 정규반 30명 담임, 진도표·오답노트 시스템 운영 / 물류센터 분류 아르바이트 — 동선 최적화 제안으로 작업 시간 단축",
+  // --- 지원 동기 트랙: 기본은 직무 중심(대상 기업 미정) ---
+  motivationTrack: "job",
+  targetCompanyInfo: "",
 };
 
-// 모든 문자열 필드를 비우는 helper. tone 만 기본값 유지.
+// 모든 문자열 필드를 비우는 helper. tone·motivationTrack 은 기본값 유지(열거형).
 export const emptyProfile: StudentProfile = {
   ...defaultProfile,
   ...(Object.fromEntries(
     Object.entries(defaultProfile)
-      .filter(([k]) => k !== "tone")
+      .filter(([k]) => k !== "tone" && k !== "motivationTrack")
       .map(([k]) => [k, ""]),
   ) as Partial<StudentProfile>),
+  motivationTrack: "job",
 };
 
+// STAR 스토리는 두 개만 — 학창 시절(school) 하나, 일 경험(work) 하나.
+// (클라이언트: "학창 시절 스토리 하나, 일 경험 스토리 하나, 이 두 가지")
 export const defaultStories: StoryInput[] = [
   {
     id: "story-1",
     title: "캡스톤 — 사용자 피드백 12건을 0건으로 줄인 경험",
-    category: "growth",
+    category: "school",
     situation:
       "캡스톤에서 학생 30명이 사용하는 출석 체크 웹앱을 4인 팀으로 개발했다.",
     task:
@@ -491,55 +486,13 @@ export const defaultStories: StoryInput[] = [
     action:
       "에러 로그를 직접 모아 5개 케이스로 분류하고, 카메라 권한 처리와 수동 입력 fallback UI 를 추가했다.",
     result: "다음 주 피드백이 0건으로 줄었고, 캡스톤 발표에서 우수상을 받았다.",
-    insight: "‘내 코드는 결과로 증명한다’는 기준이 이때 만들어졌다.",
+    insight: "‘내가 맡은 일은 끝까지 결과로 증명한다’는 기준이 이때 만들어졌다.",
     metric: "피드백 12건 → 0건 · 캡스톤 우수상 수상",
   },
   {
     id: "story-2",
-    title: "물류 아르바이트에서 동선 개선",
-    category: "personality",
-    situation:
-      "물품 분류 아르바이트에서 4명이 같은 동선을 사용해 작업이 매일 1시간 지연됐다.",
-    task: "이동 순서와 분류 기준을 다시 짜서 반복 시간을 줄여야 했다.",
-    action:
-      "물품을 구역별로 묶고 이동 순서를 메모로 만들어 동료와 공유, 매일 끝나고 1줄 회고를 적었다.",
-    result:
-      "작업 시간이 평균 20분 단축됐고, 동료들이 메모를 출력해 함께 쓰기 시작했다.",
-    insight: "작은 업무도 구조를 만들면 팀 전체 시간이 줄어든다.",
-    metric: "작업 시간 -20분/일 · 누락 사건 0건",
-  },
-  {
-    id: "story-3",
-    title: "스스로 운영한 Spring Boot 사이드 프로젝트",
-    category: "motivation",
-    situation:
-      "교육 과정에서 배운 기술만으로는 실무 감각이 부족하다고 느꼈다.",
-    task: "혼자 운영까지 책임지는 토이 서비스로 백엔드 흐름을 체화하기로 했다.",
-    action:
-      "Spring Boot 로 일정 공유 API 서버를 만들고 AWS EC2 에 배포해 30일간 운영 로그를 분석했다.",
-    result:
-      "장애 3건을 직접 수정했고, 로그 패턴을 매뉴얼화해 GitHub README 에 정리했다.",
-    insight: "개발자는 학습 환경을 스스로 설계할 수 있어야 한다는 것을 체감했다.",
-    metric: "커밋 120회 · 운영 30일 · 장애 평균 복구 12분",
-  },
-  {
-    id: "story-4",
-    title: "팀 프로젝트에서 회원·게시판·결제 모듈 완성",
-    category: "competency",
-    situation:
-      "훈련 과정 막바지 팀 프로젝트에서 회원가입·게시판·결제 API 를 담당했다.",
-    task:
-      "요구사항이 발표 1주 전 변경되어 DB 스키마와 예외 흐름을 다시 정리해야 했다.",
-    action:
-      "기능을 단위로 쪼개 GitHub Issue 로 분배하고, 유효성 검증·예외 처리를 체크리스트로 매일 점검했다.",
-    result: "발표 일정 안에 모든 기능을 마감했고 시연 중 오류 0건을 유지했다.",
-    insight: "코드만큼 요구사항을 끝까지 확인하는 태도가 결과를 만든다.",
-    metric: "오류 0건 · 일정 사수 · GitHub 커밋 240회",
-  },
-  {
-    id: "story-5",
     title: "입시학원 강사로 30명 학생 평균 등급 향상",
-    category: "ambition",
+    category: "work",
     situation:
       "수학 강사로 고2·고3 정규반 30명을 담임하며 학기 초 평균 등급은 1.8 이었다.",
     task:
@@ -548,7 +501,7 @@ export const defaultStories: StoryInput[] = [
       "주간 오답 노트와 진도표를 학생별로 운영하고, 매주 1:1 피드백을 15분씩 진행했다.",
     result:
       "기말 평균 등급이 1.2 로 향상되었고 학원 운영진이 시스템을 정규반 전체에 도입했다.",
-    insight: "1대 다수 환경에서도 데이터로 개인을 챙기면 결과가 바뀐다.",
+    insight: "1대 다수 환경에서도 데이터로 개인을 챙기면 결과가 바뀐다는 책임감을 배웠다.",
     metric: "평균 등급 1.8 → 1.2 · 시스템 정규반 도입",
   },
 ];
@@ -556,7 +509,7 @@ export const defaultStories: StoryInput[] = [
 export const emptyStory: StoryInput = {
   id: "story-empty",
   title: "",
-  category: "growth",
+  category: "school",
   situation: "",
   task: "",
   action: "",
@@ -566,14 +519,15 @@ export const emptyStory: StoryInput = {
 };
 
 export const emptySections: DraftSections = {
-  growth: { title: "", body: "", keywords: [], checklist: [] },
-  personality: { title: "", body: "", keywords: [], checklist: [] },
-  motivation: { title: "", body: "", keywords: [], checklist: [] },
+  school: { title: "", body: "", keywords: [], checklist: [] },
+  work: { title: "", body: "", keywords: [], checklist: [] },
   competency: { title: "", body: "", keywords: [], checklist: [] },
-  ambition: { title: "", body: "", keywords: [], checklist: [] },
+  motivation: { title: "", body: "", keywords: [], checklist: [] },
 };
 
-export const lectureSlides: SlideMeta[] = [
+// kicker 는 배열 위치로 자동 부여(슬라이드 추가·재배치 시 수동 번호 매김 불필요).
+export const lectureSlides: SlideMeta[] = (
+  [
   {
     id: "intro",
     kicker: "00",
@@ -588,11 +542,11 @@ export const lectureSlides: SlideMeta[] = [
     chapter: "Instructor",
     title: "강사 프로필",
     subtitle:
-      "링크드코리아 김기홍 대표 · 창업교육 13년 · 중앙대 겸임교수 · 액셀러레이터 투자심사역",
+      "사단법인 기술벤처스타트업 협회 협회장 · 링크드코리아 김기홍 대표 · 서울시 일자리사업 10년 · 채용 면접관 · 자소서/면접 코칭 전문",
   },
   {
     id: "why",
-    kicker: "02",
+    kicker: "03",
     chapter: "Why now",
     title: "영혼 없는 자소서, 이제 그만",
     subtitle:
@@ -600,15 +554,15 @@ export const lectureSlides: SlideMeta[] = [
   },
   {
     id: "map",
-    kicker: "03",
+    kicker: "04",
     chapter: "Framework",
-    title: "5개 카테고리 항목 지도",
+    title: "4개 카테고리 항목 지도",
     subtitle:
-      "성장과정 / 성격의 장단점 / 직무 지원동기 / 보유 직무역량 / 입사 후 포부 — 회사 양식에 맞춰 선택하고 인성·태도 + 역량을 분리합니다.",
+      "학창 시절 / 일 경험 / 직무 역량 / 지원 동기 및 포부 — 각 500자 내외, A4 두 장. 스토리(STAR)는 학창 시절·일 경험 두 곳에만 들어갑니다.",
   },
   {
     id: "writing",
-    kicker: "04",
+    kicker: "05",
     chapter: "Writing",
     title: "나쁜 글의 11가지 / 좋은 문장 6원칙",
     subtitle:
@@ -616,82 +570,108 @@ export const lectureSlides: SlideMeta[] = [
   },
   {
     id: "profile-input",
-    kicker: "05",
-    chapter: "[실습] Profile",
-    title: "학생 프로필 입력",
+    kicker: "06",
+    chapter: "[실습] 이력서",
+    title: "이력서 입력 (정량 데이터)",
     subtitle:
-      "지원 직무·기업·교육 과정·프로젝트 등 자기소개서의 사실 정보를 채웁니다.",
+      "지원 직무·학력·자격·교육 과정·직무 역량(대학/교육과정 구분)·일 경험 등 사실 정보를 채웁니다.",
+  },
+  {
+    // 클라이언트 지정 순서: 이력서(정량) → 직무 유형 테스트(정성) → 키워드.
+    // 테스트가 방금 입력한 이력서 데이터를 함께 반영하므로 이력서 '뒤'에 둔다.
+    id: "job-fit-intro",
+    kicker: "07",
+    chapter: "Career Fit · 안내",
+    title: "직무 유형 테스트 — 시작하기 전에",
+    subtitle:
+      "무엇을, 왜, 어떻게 하는지 먼저 안내합니다. 방금 입력한 이력서와 14개 문항을 함께 분석해 ‘내가 어떤 사람인가’를 파악하는 단계입니다.",
+  },
+  {
+    id: "job-fit",
+    kicker: "08",
+    chapter: "Career Fit Test",
+    title: "AI 직무 유형 테스트 — 나는 어떤 사람인가",
+    subtitle:
+      "앞서 입력한 이력서(정량)와 14개 응답(정성)을 함께 분석해 직무 성향·강점·추천 직무를 정리합니다. 마음에 안 들면 재검사할 수 있고, 다음 단계의 강점 키워드 선택에 활용합니다.",
+  },
+  {
+    id: "keyword",
+    kicker: "07",
+    chapter: "[실습] Keyword",
+    title: "강점 키워드 선택 (5~10개)",
+    subtitle:
+      "직무 유형 테스트·이력서를 바탕으로 나의 강점 키워드를 먼저 고릅니다. 실제 해당하는 키워드만 — 이 키워드가 STAR 스토리와 결합돼 자소서가 됩니다.",
   },
   {
     id: "story",
-    kicker: "06",
+    kicker: "08",
     chapter: "[실습] STAR",
-    title: "스토리(경험) 입력 — STAR",
+    title: "스토리(경험) 입력 — STAR ×2",
     subtitle:
-      "상황 · 과제 · 행동 · 결과 + 배운 점 + 정량 성과. 자기소개서의 모든 항목은 이 경험에서 출발합니다.",
+      "학창 시절 1개 + 일 경험 1개. 상황·과제·행동·결과 + 배운 점 + 정량 성과로 인성·태도를 보여줍니다.",
   },
   {
     id: "generator",
-    kicker: "07",
+    kicker: "09",
     chapter: "AI Studio",
-    title: "AI가 5개 항목을 한 번에 완성합니다",
+    title: "AI가 4개 항목을 한 번에 완성합니다",
     subtitle:
-      "강의 원칙 · STAR 구조 · NCS 관점이 결합된 프롬프트로 초안을 생성합니다.",
+      "강의 원칙 · STAR 구조 · 직무 역량 데이터가 결합된 프롬프트로 초안을 생성합니다. 단, 이 초안은 제출용이 아닌 ‘참고용’입니다.",
   },
   {
     id: "review",
-    kicker: "08",
+    kicker: "10",
     chapter: "Review",
     title: "섹션 첨삭 & 재작성",
     subtitle:
-      "AI 초안을 그대로 두지 않습니다. 항목별 재호출 + 본문 직접 편집 + 검수 포인트.",
+      "AI 초안을 그대로 두지 않습니다. 항목별 재호출 + 본문 직접 편집 + 검수 포인트. 이 결과물은 참고용 — 본인 문장으로 다시 씁니다.",
   },
   {
     id: "export",
-    kicker: "09",
+    kicker: "11",
     chapter: "Export",
-    title: "DOCX 실무 산출",
+    title: "HWP · DOCX 산출 / 매칭 사이트 업로드",
     subtitle:
-      "학원 양식 흐름에 맞춰 Word 문서로 내려받습니다. 즉시 편집·제출 가능한 형태.",
+      "한글(.hwpx)·Word(.docx)로 내려받아 본인 양식에 붙여넣거나, 매칭 홈페이지에 이력서·자소서를 바로 올립니다.",
   },
   {
     id: "interview",
-    kicker: "10",
+    kicker: "12",
     chapter: "Mock Interview",
     title: "AI 면접관과 1:1 심층 면접",
     subtitle:
       "AI가 본인이 작성한 자기소개서를 근거로 심층 질문을 던지고, 답변마다 합격/감점 포인트를 즉시 피드백합니다.",
   },
-  {
-    id: "job-fit",
-    kicker: "11",
-    chapter: "Career Fit Test",
-    title: "AI 직무 유형 테스트",
-    subtitle: "",
-  },
-];
+  ] as SlideMeta[]
+).map((s, i) => ({ ...s, kicker: String(i).padStart(2, "0") }));
 
+// 강사 프로필 — 클라이언트 요청(2026.05.27)으로 창업 중심 이력을 취업·자소서
+// 코칭 중심으로 교체. 사진 제거, 본문 인용문 제거, 두 직함 모두 볼드 처리.
+// (실제 세부 이력은 클라이언트가 정리해 전달 예정 — 구조/포지셔닝을 맞춰 둠.)
 export const instructor = {
   name: "김기홍",
   role: "링크드코리아 대표이사",
+  // 두 직함 모두 강조(볼드 — 클라이언트 요청). instructor.css 의 titles li 가 전부 굵게.
   titles: [
     "사단법인 기술벤처스타트업 협회 협회장",
     "링크드코리아 대표이사",
   ],
+  tagline: "서울시 일자리사업 10년 · 다수 기관 채용 면접관 · 자소서/면접 코칭 전문",
   email: "hiseoulceo@naver.com",
-  badges: ["창업교육 13년", "중앙대학교 겸임교수", "투자심사역"],
+  badges: ["서울시 일자리사업 10년", "채용 면접관 다수", "자소서·면접 코칭"],
+  // 3열 그리드 기준 2줄(6개)로 맞춤(클라이언트 실제 이력 전달 시 교체).
   bullets: [
-    "現 ㈜링크드코리아 대표이사 (창업교육 경력 13년)",
+    "現 ㈜링크드코리아 대표이사",
     "現 중앙대학교 겸임교수",
-    "現 중기부 등록 액셀러레이터 투자심사역",
-    "現 (사)한국벤처창업학회 이사",
-    "前 서울창업포럼 교육분과장",
-    "창업학 석사 · 기술창업학 박사 수료",
+    "서울시 일자리·취업 지원 사업 10년 운영",
+    "다수 공공·민간 기관 채용 면접관 위촉",
+    "대학·공공기관 자기소개서·면접 코칭 다수",
+    "공공·대학 취업 특강 및 컨설팅 다수",
   ],
 };
 
 export const heroPoints = [
   "스토리는 있지만 정리가 안 되는 자기소개서를 끝낸다",
-  "5개 카테고리 + 직무역량을 한 시간 안에 정렬한다",
-  "AI가 초안을, 학생이 첨삭을, 시스템이 DOCX를 만든다",
+  "4개 카테고리(학창 시절·일 경험·직무 역량·지원 동기/포부)를 정렬한다",
+  "AI가 참고용 초안을, 학생이 자기 글로 다시 쓴다",
 ];

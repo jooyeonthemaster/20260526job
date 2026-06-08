@@ -351,12 +351,13 @@
 }
 
 .head-sub {
-  max-width: 780px;
+  max-width: 880px;
   margin: 0;
   color: rgba(15, 15, 22, 0.58);
   font-family: var(--sans);
-  font-size: clamp(13px, 0.95vw, 15px);
-  line-height: 1.6;
+  /* 글씨 키우기(클라이언트 요청) */
+  font-size: clamp(14.5px, 1.1vw, 17.5px);
+  line-height: 1.62;
   letter-spacing: 0.005em;
   word-break: keep-all;
 }

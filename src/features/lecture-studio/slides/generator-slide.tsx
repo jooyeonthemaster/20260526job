@@ -1,5 +1,6 @@
 import { CheckCircle2, Loader2, RefreshCcw, Sparkles, Wand2 } from "lucide-react";
 import { sectionLabels, sectionOrder } from "@/lib/lecture-data";
+import { ReferenceNotice } from "../shared/reference-notice";
 import type {
   QualityReport,
   SectionKey,
@@ -31,13 +32,19 @@ export function GeneratorSlide({
   const usableStories = stories.filter((s) => s.situation && s.action);
   const checks = [
     { label: "지원 직무 입력", done: Boolean(profile.targetRole) },
-    { label: "교육 / 훈련 입력", done: Boolean(profile.training) },
     {
-      label: "STAR 경험 2개 이상",
+      label: "직무 역량 입력 (대학/교육과정)",
+      done: Boolean(profile.competencyUniversity || profile.competencyTraining),
+    },
+    {
+      label: "STAR 경험 2개 (학창·일경험)",
       done: usableStories.length >= 2,
     },
-    { label: "강점 키워드 3개 이상", done: strengths.length >= 3 },
-    { label: "가치관 입력", done: Boolean(profile.value) },
+    { label: "강점 키워드 5개 이상", done: strengths.length >= 5 },
+    {
+      label: "일 경험 입력",
+      done: Boolean(profile.workExperience || profile.career),
+    },
   ];
   const completed = checks.filter((c) => c.done).length;
   const readyForDraft = completed >= 4;
@@ -49,12 +56,13 @@ export function GeneratorSlide({
         <div className="genform__copy">
           <span className="genform__eyebrow">AI STUDIO · DRAFT 0</span>
           <h3 className="genform__title">
-            앞에서 입력한 프로필 · 경험 · 키워드로
-            <br />5개 항목 자소서 초안을 한 번에 완성합니다.
+            앞에서 입력한 이력서 · STAR 스토리 · 키워드 · 직무 역량으로
+            <br />4개 항목 자소서 초안을 한 번에 완성합니다.
           </h3>
           <p className="genform__sub">
-            슬라이드 05 프로필 (사실) · 06 스토리 (STAR) · 07 키워드와 톤을
-            결합해 강의 공식에 맞춘 초안을 작성합니다. 항목별 재생성과 문장
+            이력서(사실) · STAR 스토리 2개 · 강점 키워드 · 직무 역량 입력을
+            결합해 강의 공식에 맞춘 초안을 작성합니다. 단, 이 초안은
+            <strong> 제출용이 아닌 참고용</strong>입니다. 항목별 재생성과 문장
             검수는 별도로 호출 가능합니다.
           </p>
 
@@ -95,9 +103,13 @@ export function GeneratorSlide({
           {!readyForDraft && (
             <p className="genform__warn">
               체크리스트가 4개 이상 충족되면 초안 품질이 안정적으로 나옵니다.
-              현재 <strong>{completed} / 5</strong>.
+              현재 <strong>{completed} / {checks.length}</strong>.
             </p>
           )}
+
+          <div className="genform__refnotice">
+            <ReferenceNotice compact />
+          </div>
         </div>
       </section>
 
@@ -129,7 +141,7 @@ export function GeneratorSlide({
 
         <header className="genform__panel-head">
           <span className="genform__panel-num">02</span>
-          <h4 className="genform__panel-title">생성될 5개 항목</h4>
+          <h4 className="genform__panel-title">생성될 4개 항목</h4>
         </header>
         {qualityReport ? (
           <div className="genform__quality">

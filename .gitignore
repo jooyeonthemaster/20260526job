@@ -21,4 +21,10 @@ tmp-*.png
 v2-*.png
 v3-*.png
 
+# session artifacts (verification screenshots, meeting audio/transcript)
+/*.jpeg
+/*.png
+/*.m4a
+*_transcript.txt
+
 .vercel

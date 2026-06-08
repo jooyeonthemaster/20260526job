@@ -1,5 +1,5 @@
 import { Plus, RotateCcw, X } from "lucide-react";
-import { sectionLabels, sectionOrder } from "@/lib/lecture-data";
+import { sectionLabels, storySectionOrder } from "@/lib/lecture-data";
 import type { SectionKey, StoryInput } from "@/lib/types";
 
 const starSteps = [
@@ -59,8 +59,9 @@ export function StorySlide({
         <div className="sform__topbar-text">
           <span className="sform__topbar-tag">START</span>
           <p>
-            5개 자소서 항목에 매핑된 STAR 예시가 미리 채워져 있습니다. 본인
-            경험으로 덮어쓰거나, 오른쪽 버튼으로 모두 비우고 시작하세요.
+            STAR 스토리는 <strong>학창 시절·일 경험</strong> 두 항목에만 들어갑니다.
+            예시가 미리 채워져 있으니 본인 경험으로 덮어쓰거나, 오른쪽 버튼으로
+            모두 비우고 시작하세요.
           </p>
         </div>
         <button
@@ -84,7 +85,8 @@ export function StorySlide({
           스토리 입력 <span>· {stories.length}개</span>
         </h3>
         <p className="sform__listsub">
-          같은 경험을 여러 항목(직무역량 + 성격 장점 등)에 동시 활용해도 됩니다.
+          학창 시절 스토리 1개 + 일 경험 스토리 1개, 총 2개를 권장합니다.
+          (직무 역량·지원 동기 항목은 스토리 없이 데이터·다짐으로 작성됩니다.)
         </p>
         <button className="sform__add" type="button" onClick={addStory}>
           <Plus size={13} strokeWidth={2.2} />
@@ -121,7 +123,7 @@ export function StorySlide({
                     )
                   }
                 >
-                  {sectionOrder.map((key) => (
+                  {storySectionOrder.map((key) => (
                     <option key={key} value={key}>
                       {sectionLabels[key]}
                     </option>

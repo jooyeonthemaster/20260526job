@@ -5,6 +5,7 @@ import {
   Loader2,
   Send,
   Sparkles,
+  UploadCloud,
 } from "lucide-react";
 import {
   sectionLabels,
@@ -19,13 +20,13 @@ import type {
 } from "@/lib/types";
 import type { BusyState } from "../types";
 import { countKoreanChars } from "../utils";
+import { ReferenceNotice } from "../shared/reference-notice";
 
 const targetCharCounts: Record<SectionKey, number> = {
-  growth: 500,
-  personality: 500,
+  school: 500,
+  work: 500,
+  competency: 500,
   motivation: 500,
-  competency: 1000,
-  ambition: 500,
 };
 
 const submissionChecks = [
@@ -151,13 +152,13 @@ export function ExportSlide({
               {allFilled ? "READY TO SUBMIT" : "IN PROGRESS"}
             </span>
             <span className="xform__hero-progress">
-              {filled} <em>/ 5</em>
+              {filled} <em>/ {sectionOrder.length}</em>
             </span>
           </div>
           <h3 className="xform__hero-title">
             {allFilled
-              ? "5개 항목이 모두 작성되었습니다"
-              : `${5 - filled}개 항목이 더 필요합니다`}
+              ? `${sectionOrder.length}개 항목이 모두 작성되었습니다`
+              : `${sectionOrder.length - filled}개 항목이 더 필요합니다`}
           </h3>
           <p className="xform__hero-sub">
             총 {totalChars.toLocaleString()}자 · 목표{" "}
@@ -171,6 +172,8 @@ export function ExportSlide({
             />
           </div>
         </section>
+
+        <ReferenceNotice compact />
 
         {/* download actions */}
         <section className="xform__downloads">
@@ -236,6 +239,31 @@ export function ExportSlide({
               <Sparkles size={12} strokeWidth={2.2} />
             )}
             <span>{polishBusy ? "검수 중" : "최종 문장 검수"}</span>
+          </button>
+
+          <button
+            className="xform__cta xform__cta--upload"
+            type="button"
+            onClick={() =>
+              window.alert(
+                "매칭 홈페이지 업로드는 곧 연동됩니다.\n지금은 위에서 받은 이력서·자소서 파일을 매칭 사이트에 직접 올려주세요.",
+              )
+            }
+            disabled={!allFilled}
+            title={
+              allFilled
+                ? "매칭 홈페이지에 이력서·자소서 업로드"
+                : "4개 항목을 모두 작성하면 활성화됩니다"
+            }
+          >
+            <span className="xform__cta-icon">
+              <UploadCloud size={16} strokeWidth={2.2} />
+            </span>
+            <div className="xform__cta-body">
+              <strong>매칭 사이트에 업로드</strong>
+              <span>이력서·자소서를 매칭 홈페이지로 바로 전송 (연동 예정)</span>
+            </div>
+            <span className="xform__cta-tag xform__cta-tag--muted">매칭</span>
           </button>
         </section>
 

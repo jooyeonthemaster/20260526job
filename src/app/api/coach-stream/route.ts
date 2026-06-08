@@ -88,6 +88,10 @@ async function streamFromGemini({
     model,
   )}:streamGenerateContent?alt=sse&key=${apiKey}`;
 
+  // gemini-2.5/3.x flash는 '사고(thinking)' 토큰을 출력 예산에서 함께 소비한다.
+  // 끄지 않으면 thinking이 maxOutputTokens를 거의 다 먹어 실제 첨삭이 잘린다(MAX_TOKENS).
+  const isThinkingModel = /gemini-(2\.5|3)/i.test(model);
+
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -96,7 +100,8 @@ async function streamFromGemini({
       generationConfig: {
         temperature: 0.35,
         topP: 0.85,
-        maxOutputTokens: 1400,
+        maxOutputTokens: 2048,
+        ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     }),
   });

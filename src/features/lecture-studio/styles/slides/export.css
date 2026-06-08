@@ -389,6 +389,21 @@
   cursor: not-allowed;
 }
 
+/* 매칭 사이트 업로드 — 다운로드와 구분되는 점선 강조(보내기 어포던스) */
+.xform__cta--upload {
+  border-style: dashed;
+  border-color: rgba(15, 15, 22, 0.42);
+  background: rgba(15, 15, 22, 0.02);
+}
+.xform__cta--upload:hover:not(:disabled) {
+  border-color: #0a0a12;
+  border-style: dashed;
+  background: rgba(15, 15, 22, 0.05);
+}
+.xform__cta--upload .xform__cta-icon {
+  background: rgba(15, 15, 22, 0.08);
+}
+
 .xform__cta--primary {
   background: #0a0a12;
   border-color: #0a0a12;

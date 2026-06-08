@@ -2,6 +2,8 @@
 
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { SplineRobot } from "./shared/spline-robot";
+import { ConsentGate } from "./shared/consent-gate";
+import { HelpChat } from "./shared/help-chat";
 import {
   useCallback,
   useEffect,
@@ -18,6 +20,7 @@ import {
   sectionLabels,
   sectionOrder,
 } from "@/lib/lecture-data";
+import { buildPageContext } from "@/lib/slide-guides";
 import type {
   DraftSections,
   QualityReport,
@@ -32,7 +35,9 @@ import {
   InstructorSlide,
   InterviewSlide,
   JobFitSlide,
+  JobFitIntroSlide,
   IntroSlide,
+  KeywordSlide,
   MapSlide,
   ProfileInputSlide,
   ReviewSlide,
@@ -43,7 +48,9 @@ import {
 import type { BusyState, CoachReport } from "./types";
 import { mergeSections, parseDraftStream, splitTags } from "./utils";
 
-const storageKey = "cover-letter-lecture-studio-v4";
+// v6 — 카테고리 4개 재편 + 이력서 신규 필드(직무역량/일경험/지원동기 트랙) 반영하며 버전업.
+// 구버전(v2~v5) 데이터는 항목 구조가 달라 복원하지 않는다(깨끗한 시작).
+const storageKey = "cover-letter-lecture-studio-v6";
 
 type SplineMode =
   | "cover"
@@ -102,16 +109,19 @@ function shouldDisableSplineByDefault() {
 export function LectureStudio() {
   const shellRef = useRef<HTMLElement | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [activeSection, setActiveSection] = useState<SectionKey>("growth");
+  const [activeSection, setActiveSection] = useState<SectionKey>("school");
   const [activeBA, setActiveBA] = useState(0);
   const [profile, setProfile] = useState<StudentProfile>(defaultProfile);
   const [stories, setStories] = useState<StoryInput[]>(defaultStories);
+  // 기본 강점 키워드는 키워드 피커(talentArchetypes) 칩 뱅크에 실재하는 단어로 둔다.
   const [strengthsText, setStrengthsText] = useState(
-    "책임감, 소통, 끈기, 치밀함, 주인의식",
+    "책임의식, 팀워크, 성실, 자기계발, 실천",
   );
   const [techText, setTechText] = useState(
     "Java, Spring, MyBatis, Oracle, MySQL, HTML, CSS, JavaScript, jQuery, JSP/Servlet",
   );
+  // 직무 유형 테스트가 추천한 강점 키워드. 테스트 완료 시 채워져 A패널 자동선택 + B패널 추천 풀로 쓰인다.
+  const [jobFitKeywords, setJobFitKeywords] = useState<string[]>([]);
   const [sections, setSections] = useState<DraftSections>(emptySections);
   const [qualityReport, setQualityReport] = useState<QualityReport | null>(null);
   const [coachReport, setCoachReport] = useState<CoachReport | null>(null);
@@ -119,6 +129,28 @@ export function LectureStudio() {
   const [busy, setBusy] = useState<BusyState>(null);
   const [status, setStatus] = useState("자동 저장 준비 완료");
   const [error, setError] = useState("");
+
+  // 개인정보 수집·이용 동의(클라이언트 요청). 미동의 시 시작 화면에서 모달 게이트.
+  // SSR/하이드레이션 깜빡임 방지를 위해 기본 true, 마운트 후 실제 값 확인.
+  const [consentAccepted, setConsentAccepted] = useState(true);
+  useEffect(() => {
+    const ok = window.localStorage.getItem("cover-letter-consent-v1") === "1";
+    if (!ok) setConsentAccepted(false);
+  }, []);
+  const acceptConsent = useCallback(() => {
+    window.localStorage.setItem("cover-letter-consent-v1", "1");
+    setConsentAccepted(true);
+  }, []);
+
+  // 직무 유형 테스트 리포트 완료 시 호출 → 추천 강점 키워드를 끌어와
+  // A패널(선택한 강점 키워드)에 자동 선택하고, B패널 추천 풀로도 노출한다. 이후 수정 자유.
+  const applyJobFitKeywords = useCallback((keywords: string[]) => {
+    const cleaned = Array.from(
+      new Set(keywords.map((k) => k.trim()).filter(Boolean)),
+    );
+    setJobFitKeywords(cleaned);
+    if (cleaned.length) setStrengthsText(cleaned.slice(0, 10).join(", "));
+  }, []);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(storageKey);
@@ -131,11 +163,13 @@ export function LectureStudio() {
         strengthsText?: string;
         techText?: string;
         sections?: DraftSections;
+        jobFitKeywords?: string[];
       };
       if (parsed.profile) setProfile({ ...defaultProfile, ...parsed.profile });
       if (parsed.stories?.length) setStories(parsed.stories);
       if (parsed.strengthsText) setStrengthsText(parsed.strengthsText);
       if (parsed.techText) setTechText(parsed.techText);
+      if (parsed.jobFitKeywords?.length) setJobFitKeywords(parsed.jobFitKeywords);
       if (parsed.sections) setSections({ ...emptySections, ...parsed.sections });
       setStatus("이전 작성 내용 복원");
     } catch {
@@ -150,8 +184,9 @@ export function LectureStudio() {
       strengthsText,
       techText,
       sections,
+      jobFitKeywords,
     }),
-    [profile, stories, strengthsText, techText, sections],
+    [profile, stories, strengthsText, techText, sections, jobFitKeywords],
   );
   const autosaveSnapshotRef = useRef(autosaveSnapshot);
   autosaveSnapshotRef.current = autosaveSnapshot;
@@ -195,6 +230,10 @@ export function LectureStudio() {
   const sectionsRef = useRef(sections);
   sectionsRef.current = sections;
 
+  // 키보드 핸들러는 1회 등록되므로 ref 로 최신 동의 상태를 읽는다.
+  const consentRef = useRef(consentAccepted);
+  consentRef.current = consentAccepted;
+
   const draftReady = useMemo(
     () => sectionOrder.some((k) => Boolean(sections[k]?.body)),
     [sections],
@@ -202,6 +241,8 @@ export function LectureStudio() {
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      // 개인정보 미동의 시 화살표 키로 슬라이드 이동 불가(게이트 우회 방지).
+      if (!consentRef.current) return;
       const target = event.target as HTMLElement;
       const tag = target?.tagName?.toLowerCase();
       if (["input", "textarea", "select"].includes(tag)) return;
@@ -293,7 +334,7 @@ export function LectureStudio() {
       {
         id: `story-${Date.now()}`,
         title: "",
-        category: "growth",
+        category: "school",
         situation: "",
         task: "",
         action: "",
@@ -314,7 +355,8 @@ export function LectureStudio() {
     setProfile((prev) => {
       const next: StudentProfile = { ...prev };
       (Object.keys(next) as (keyof StudentProfile)[]).forEach((key) => {
-        if (key === "tone") return;
+        // tone·motivationTrack 은 열거형이라 빈 문자열로 비우지 않는다.
+        if (key === "tone" || key === "motivationTrack") return;
         (next as Record<string, unknown>)[key] = "";
       });
       return next;
@@ -326,7 +368,7 @@ export function LectureStudio() {
       {
         id: `story-${Date.now()}`,
         title: "",
-        category: "growth",
+        category: "school",
         situation: "",
         task: "",
         action: "",
@@ -476,10 +518,20 @@ export function LectureStudio() {
     setStatus("AI가 현재 슬라이드 입력을 점검 중");
 
     try {
+      // 코치 AI도 현재 어느 슬라이드인지 알도록 화면 컨텍스트를 함께 보낸다.
+      const here = buildPageContext(
+        lectureSlides[activeSlide].id,
+        activeSlide + 1,
+        lectureSlides.length,
+      );
       const response = await fetch("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ context, studentInput, payload }),
+        body: JSON.stringify({
+          context: `[현재 화면]\n${here}\n\n[현재 작업]\n${context}`,
+          studentInput,
+          payload,
+        }),
       });
       const data = await response.json();
 
@@ -576,6 +628,12 @@ export function LectureStudio() {
   };
 
   const slide = lectureSlides[activeSlide];
+  // 현재 화면 컨텍스트 — AI 도우미가 "어느 페이지냐" 되묻지 않도록 활성 슬라이드 정보를 넘긴다.
+  const pageContext = buildPageContext(
+    slide.id,
+    activeSlide + 1,
+    lectureSlides.length,
+  );
   const splineMode = getSplineMode(slide.id);
   const [splinePolicy, setSplinePolicy] = useState<
     "pending" | "enabled" | "disabled"
@@ -841,6 +899,12 @@ export function LectureStudio() {
           <strong>오류:</strong> {error}
         </div>
       )}
+
+      {/* 강의 후 학생 자율 실습용 가이드 챗봇 (클라이언트 요청) */}
+      <HelpChat pageContext={pageContext} pageTitle={slide.title} />
+
+      {/* 개인정보 수집·이용 동의 게이트 (미동의 시 노출) */}
+      {!consentAccepted && <ConsentGate onAccept={acceptConsent} />}
     </main>
   );
 
@@ -878,6 +942,17 @@ export function LectureStudio() {
             profile={profile}
             updateProfile={updateProfile}
             clearProfile={clearProfile}
+          />
+        );
+      case "keyword":
+        return (
+          <KeywordSlide
+            profile={profile}
+            strengthsText={strengthsText}
+            strengths={strengths}
+            jobFitKeywords={jobFitKeywords}
+            setStrengthsText={setStrengthsText}
+            updateProfile={updateProfile}
           />
         );
       case "story":
@@ -930,8 +1005,15 @@ export function LectureStudio() {
         );
       case "interview":
         return <InterviewSlide payload={payload} />;
+      case "job-fit-intro":
+        return <JobFitIntroSlide />;
       case "job-fit":
-        return <JobFitSlide payload={payload} />;
+        return (
+          <JobFitSlide
+            payload={payload}
+            onRecommendKeywords={applyJobFitKeywords}
+          />
+        );
       default:
         return null;
     }

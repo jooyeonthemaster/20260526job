@@ -15,12 +15,12 @@ import type { BusyState } from "../types";
 import { countKoreanChars } from "../utils";
 
 // Target char counts pulled from sectionTargets (e.g. "500자 내외" → 500)
+// 클라이언트 요청으로 전 항목 500자 통일.
 const targetCharCounts: Record<SectionKey, number> = {
-  growth: 500,
-  personality: 500,
+  school: 500,
+  work: 500,
+  competency: 500,
   motivation: 500,
-  competency: 1000,
-  ambition: 500,
 };
 
 export function ReviewSlide({
@@ -46,7 +46,8 @@ export function ReviewSlide({
   const count = countKoreanChars(section.body);
   const target = targetCharCounts[activeSection];
   const ratio = Math.min(1, count / target);
-  const inRange = count >= target * 0.9 && count <= target * 1.1;
+  // 합격 분량 밴드: 클라이언트 요청대로 450~600자를 정상으로 본다(목표 500~540).
+  const inRange = count >= 450 && count <= 600;
   const guide = sectionGuides[activeSection];
   const checklist = section.checklist?.length
     ? section.checklist
@@ -73,7 +74,7 @@ export function ReviewSlide({
           const c = countKoreanChars(sections[key].body);
           const t = targetCharCounts[key];
           const r = Math.min(1, c / t);
-          const ok = c >= t * 0.9 && c <= t * 1.1;
+          const ok = c >= 450 && c <= 600;
           const isActive = activeSection === key;
           const isStreaming = streaming && !sections[key].body;
           return (
@@ -96,7 +97,7 @@ export function ReviewSlide({
                       ? " is-empty"
                       : ok
                         ? " is-ok"
-                        : c > t * 1.1
+                        : c > 600
                           ? " is-over"
                           : " is-under"
                   }`}
@@ -110,7 +111,7 @@ export function ReviewSlide({
                     width: `${r * 100}%`,
                     background: ok
                       ? "#16a34a"
-                      : c > t * 1.1
+                      : c > 600
                         ? "#dc2626"
                         : "#0a0a12",
                   }}
@@ -223,7 +224,7 @@ export function ReviewSlide({
                 className={
                   inRange
                     ? "is-ok"
-                    : count > target * 1.1
+                    : count > 600
                       ? "is-over"
                       : "is-under"
                 }
@@ -231,7 +232,7 @@ export function ReviewSlide({
                 {count}자
               </strong>
               <span>
-                / {target}자 · ±10% 권장
+                / {target}자 내외 · 450~600자 권장
               </span>
             </div>
             {(section.keywords || []).slice(0, 6).length > 0 && (

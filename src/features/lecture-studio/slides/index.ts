@@ -16,3 +16,4 @@ export { ReviewSlide } from "./review-slide";
 export { ExportSlide } from "./export-slide";
 export { InterviewSlide } from "./interview-slide";
 export { JobFitSlide } from "./job-fit-slide";
+export { JobFitIntroSlide } from "./job-fit-intro-slide";

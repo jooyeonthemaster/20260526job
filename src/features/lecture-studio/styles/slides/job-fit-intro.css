@@ -1,0 +1,179 @@
+/* ============================================================
+   Job-fit Test — intro / how-to guide (Tech × Byredo)
+   ============================================================ */
+.jfg {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(18px, 2vw, 30px);
+  height: 100%;
+  min-height: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+/* ---------- Hero ---------- */
+.jfg__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 980px;
+}
+.jfg__eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(15, 15, 22, 0.5);
+}
+.jfg__headline {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #0a0a12;
+  word-break: keep-all;
+}
+.jfg__headline em {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+}
+.jfg__lead {
+  margin: 0;
+  max-width: 920px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.65;
+  color: rgba(15, 15, 22, 0.66);
+  word-break: keep-all;
+}
+.jfg__lead strong {
+  font-weight: 800;
+  color: #0a0a12;
+}
+
+/* ---------- Flow (how-to steps) ---------- */
+.jfg__flow {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.jfg__flow-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 15, 22, 0.12);
+}
+.jfg__flow-num {
+  display: inline-grid;
+  place-items: center;
+  height: 22px;
+  padding: 0 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #fafafa;
+  background: #0a0a12;
+  border-radius: 2px;
+}
+.jfg__flow-title {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.jfg__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.jfg__step {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(14px, 1.4vw, 20px);
+  background: #fff;
+  border: 1px solid rgba(15, 15, 22, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 14px 30px -26px rgba(15, 15, 22, 0.4);
+}
+.jfg__step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(15, 15, 22, 0.4);
+}
+.jfg__step-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: #fafafa;
+  background: #0a0a12;
+  border-radius: 9px;
+}
+.jfg__step-title {
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0a0a12;
+}
+.jfg__step-desc {
+  margin: 0;
+  font-size: clamp(12.5px, 0.95vw, 14px);
+  line-height: 1.5;
+  color: rgba(15, 15, 22, 0.6);
+  word-break: keep-all;
+}
+
+/* ---------- Foot tip ---------- */
+.jfg__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: rgba(6, 182, 212, 0.07);
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  border-radius: 7px;
+}
+.jfg__foot-tag {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #fafafa;
+  background: #0891b2;
+  border-radius: 2px;
+}
+.jfg__foot p {
+  margin: 0;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.55;
+  color: rgba(15, 15, 22, 0.7);
+  word-break: keep-all;
+}
+.jfg__foot strong {
+  font-weight: 800;
+  color: #0a0a12;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .jfg__steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

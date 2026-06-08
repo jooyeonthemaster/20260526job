@@ -98,6 +98,9 @@ async function callGemini(
     model,
   )}:generateContent?key=${apiKey}`;
 
+  // gemini-2.5/3.x flash는 thinking 토큰이 출력 예산을 잠식해 JSON이 잘린다 → 끈다.
+  const isThinkingModel = /gemini-(2\.5|3)/i.test(model);
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -110,6 +113,7 @@ async function callGemini(
           topP: 0.85,
           responseMimeType: "application/json",
           maxOutputTokens: 2048,
+          ...(isThinkingModel ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }),
     });
